@@ -32,7 +32,7 @@ TITLE = "Kuchařka"
 # Kategorie v tomto pořadí; ostatní následují abecedně.
 CATEGORY_ORDER = [
     "Polévky", "Hlavní jídla", "Přílohy", "Saláty",
-    "Moučníky", "Pečivo", "Nápoje",
+    "Moučníky", "Cukroví", "Pečivo", "Nápoje",
 ]
 
 
@@ -222,8 +222,14 @@ def add_url() -> str:
 def recipe_page(r: Recipe) -> str:
     parts = [f"<h1>{tex_to_html(r.title)}</h1>", '<p class="meta">']
     if r.servings:
-        parts.append(f'Porce: <input id="porce" type="number" min="1" step="1" '
-                     f'value="{html.escape(r.servings)}" data-base="{html.escape(r.servings)}">')
+        m = re.match(r"(\D*?)(\d+(?:[.,]\d+)?)(.*)", r.servings)
+        if m:
+            num = m.group(2).replace(",", ".")
+            parts.append(f'<span>Porce: {tex_to_html(m.group(1))}<input id="porce" type="number" '
+                         f'min="0.5" step="any" value="{num}" data-base="{num}">'
+                         f'{tex_to_html(m.group(3))}</span>')
+        else:
+            parts.append(f"<span>Porce: {tex_to_html(r.servings)}</span>")
     if r.time:
         parts.append(f"<span>Čas: {tex_to_html(r.time)}</span>")
     parts.append(f'<span class="cat">{html.escape(r.category)}</span></p>')
@@ -261,7 +267,8 @@ def index_page(groups) -> str:
         parts.append(f'<section class="catgrp"><h2>{html.escape(cat)}</h2><ul class="list">')
         for r in rs:
             words = " ".join([r.title] + [t for _, _, t in r.ingredients]).lower()
-            extra = " · ".join(x for x in [r.time, f"{r.servings} porce" if r.servings else ""] if x)
+            serv = f"{r.servings} porce" if r.servings.strip().isdigit() else r.servings
+            extra = " · ".join(x for x in [r.time, serv] if x)
             parts.append(f'<li data-q="{html.escape(words)}"><a href="recept/{r.slug}.html">'
                          f'{tex_to_html(r.title)}</a> <small>{tex_to_html(extra)}</small></li>')
         parts.append("</ul></section>")

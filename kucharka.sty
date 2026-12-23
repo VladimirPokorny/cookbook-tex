@@ -28,7 +28,7 @@
 % Kategorie = kapitola (bez čísel); první recept začíná hned pod nadpisem
 \setcounter{secnumdepth}{-1}
 \newif\ifrecept@novastrana
-\newcommand{\kapitola}[1]{\chapter{#1}\recept@novastranafalse}
+\newcommand{\kapitola}[1]{\chapter{#1}\global\recept@novastranafalse}
 \titleformat{\chapter}[display]
   {\normalfont\huge\bfseries\color{akcent}}{}{0pt}{}
 \titlespacing*{\chapter}{0pt}{-30pt}{1.5em}
@@ -48,7 +48,7 @@
 % --- recept ---
 \newenvironment{recept}[1]{%
   \ifrecept@novastrana\clearpage\fi
-  \recept@novastranatrue
+  \global\recept@novastranatrue
   \def\recept@porce{}\def\recept@cas{}%
   \phantomsection
   \addcontentsline{toc}{section}{#1}%

@@ -1,0 +1,16 @@
+\documentclass[11pt,oneside]{report}
+\usepackage{kucharka}
+
+\title{\Huge\bfseries\color{akcent}Kuchařka}
+\author{Vladimír}
+\date{\today}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+% Seznam receptů seřazený podle kategorií generuje skript:
+%   python3 scripts/build.py
+\input{build/seznam.tex}
+
+\end{document}

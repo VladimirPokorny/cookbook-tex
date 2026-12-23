@@ -1,0 +1,90 @@
+% kucharka.sty — vzhled receptů
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{kucharka}[2026/12/15 Kucharka]
+
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage{lmodern}
+\RequirePackage{textcomp}
+\RequirePackage{babel}
+\babelprovide[import,main]{czech}
+\RequirePackage[a4paper,margin=2.2cm]{geometry}
+\RequirePackage{xcolor}
+\RequirePackage{enumitem}
+\RequirePackage{multicol}
+\RequirePackage{titlesec}
+\RequirePackage{needspace}
+\RequirePackage[hidelinks]{hyperref}
+
+% české uvozovky „…“
+\AtBeginDocument{\providecommand{\uv}[1]{\quotedblbase #1\textquotedblleft}}
+
+\definecolor{akcent}{HTML}{9C3D1F}
+\definecolor{seda}{HTML}{6B6B6B}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.4em}
+
+% Kategorie = kapitola (bez čísel); první recept začíná hned pod nadpisem
+\setcounter{secnumdepth}{-1}
+\newif\ifrecept@novastrana
+\newcommand{\kapitola}[1]{\chapter{#1}\recept@novastranafalse}
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{akcent}}{}{0pt}{}
+\titlespacing*{\chapter}{0pt}{-30pt}{1.5em}
+
+% --- metadata receptu (zobrazí se pod názvem) ---
+\def\recept@porce{}
+\def\recept@cas{}
+\newcommand{\porce}[1]{\def\recept@porce{#1}}
+\newcommand{\cas}[1]{\def\recept@cas{#1}}
+\newcommand{\kategorie}[1]{} % používá jen skript pro řazení
+\newcommand{\zdroj}[1]{\par\medskip{\small\color{seda}Zdroj: \url{#1}}\par}
+\newcommand{\poznamka}[1]{%
+  \par\medskip\needspace{3\baselineskip}
+  {\color{akcent}\bfseries Poznámka}\par
+  {\itshape #1}\par}
+
+% --- recept ---
+\newenvironment{recept}[1]{%
+  \ifrecept@novastrana\clearpage\fi
+  \recept@novastranatrue
+  \def\recept@porce{}\def\recept@cas{}%
+  \phantomsection
+  \addcontentsline{toc}{section}{#1}%
+  {\LARGE\bfseries\color{akcent}#1\par}%
+  \vspace{0.3em}%
+  \def\recept@nazev{#1}%
+}{%
+  \par
+}
+
+% Řádek s porcemi a časem — vypíše se automaticky před surovinami
+\newcommand{\recept@info}{%
+  {\color{seda}%
+   \ifx\recept@porce\empty\else Porce: \recept@porce\fi
+   \ifx\recept@cas\empty\else\quad Čas: \recept@cas\fi}%
+  \par\vspace{0.8em}}
+
+\newenvironment{suroviny}{%
+  \recept@info
+  {\large\bfseries Suroviny\par}\vspace{0.2em}%
+  \begin{multicols}{2}%
+  \begin{itemize}[leftmargin=*,itemsep=1pt,label={\color{akcent}\textbullet}]%
+}{%
+  \end{itemize}%
+  \end{multicols}%
+}
+\newcommand{\surovina}[2]{\item \ifx\relax#1\relax\else\textbf{#1} \fi #2}
+\newcommand{\skupina}[1]{\item[] \hspace*{-\leftmargin}\textit{#1}}
+
+\newenvironment{postup}{%
+  \vspace{0.5em}{\large\bfseries Postup\par}\vspace{0.2em}%
+  \begin{enumerate}[leftmargin=*,itemsep=4pt,
+     label={\color{akcent}\bfseries\arabic*.}]%
+}{%
+  \end{enumerate}%
+}
+\newcommand{\krok}{\item}
+
+\endinput

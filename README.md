@@ -1,1 +1,68 @@
-# cookbook-tex
+# cookbook-tex — Kuchařka
+
+Rodinná kuchařka v LaTeXu. Web: https://vladimirpokorny.github.io/cookbook-tex/ Každý recept je samostatný soubor ve složce `recepty/`.
+Při každém pushi na `master` GitHub Action sestaví:
+
+- **PDF** celé kuchařky (recepty seřazené podle kategorií, s obsahem),
+- **web na GitHub Pages** s vyhledáváním, přepočtem porcí a tlačítkem „Přidat recept“.
+
+## Přidání receptu
+
+**Z webu:** klikni na **+ Přidat recept**. Otevře se editor GitHubu s předvyplněnou šablonou,
+přejmenuj soubor (např. `bramborak.tex`), vyplň recept a dej *Commit changes*.
+Za minutu až dvě je recept na webu i v PDF.
+
+**Lokálně:** zkopíruj `recepty/_sablona.tex`, vyplň, commitni a pushni.
+
+### Formát receptu
+
+```latex
+\begin{recept}{Bramborák}
+  \kategorie{Hlavní jídla}   % Polévky, Hlavní jídla, Přílohy, Saláty, Moučníky, Pečivo, Nápoje… (lze i vlastní)
+  \porce{4}
+  \cas{40 minut}
+
+  \begin{suroviny}
+    \skupina{Těsto}                  % nepovinný mezinadpis
+    \surovina{1 kg}{brambor}
+    \surovina{2}{vejce}
+    \surovina{}{sůl, majoránka}      % bez množství
+  \end{suroviny}
+
+  \begin{postup}
+    \krok Brambory oloupej a nastrouhej.
+    \krok …
+  \end{postup}
+
+  \poznamka{Nepovinná poznámka.}
+  \zdroj{https://…}                 % nepovinné
+\end{recept}
+```
+
+Drobnosti: `--` je pomlčka (2--3), `\uv{text}` jsou české uvozovky, `\%` je procento,
+`~\textdegree C` jsou stupně. Na webu se množství přepočítávají podle porcí,
+proto piš čísla do prvního argumentu `\surovina`.
+
+## Lokální sestavení
+
+```bash
+python3 scripts/build.py                 # vygeneruje build/seznam.tex a site/
+latexmk -pdf kucharka.tex                # PDF
+cp kucharka.pdf site/ && python3 -m http.server -d site   # náhled webu na http://localhost:8000
+```
+
+## První nastavení na GitHubu
+
+1. Settings → Pages → *Build and deployment* → Source: **GitHub Actions**.
+2. Pushni na `master` (nebo spusť workflow ručně v záložce Actions).
+
+## Struktura
+
+| Soubor | Co dělá |
+|---|---|
+| `kucharka.tex` | hlavní dokument (titulní strana, obsah) |
+| `kucharka.sty` | vzhled receptů v PDF |
+| `recepty/*.tex` | recepty (soubory začínající `_` se přeskakují) |
+| `scripts/build.py` | seřadí recepty pro LaTeX a vygeneruje web |
+| `web/` | styly a skripty webu |
+| `.github/workflows/kucharka.yml` | sestavení a nasazení na Pages |

@@ -1,22 +1,34 @@
-// Přepočet surovin podle počtu porcí
+// Přepočet receptu podle počtu porcí (suroviny i množství v postupu)
 (() => {
   const input = document.getElementById('porce');
   if (!input) return;
   const base = parseFloat(input.dataset.base);
   if (!base) return;
-  const frac = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3 };
-  const fmt = n => {
-    const r = Math.round(n * 100) / 100;
-    for (const [k, v] of Object.entries(frac)) if (Math.abs(r - v) < 0.01) return k;
-    return String(r).replace('.', ',');
-  };
-  const scale = (text, f) =>
-    text.replace(/\d+(?:[.,]\d+)?|[½¼¾⅓⅔]/g, m =>
-      fmt((frac[m] ?? parseFloat(m.replace(',', '.'))) * f));
-  input.addEventListener('input', () => {
-    const f = (parseFloat(input.value) || base) / base;
-    document.querySelectorAll('.amt').forEach(el => {
-      el.textContent = f === 1 ? el.dataset.orig : scale(el.dataset.orig, f);
-    });
+  const { prepocti, NOM } = Sklonovani;
+  const uloz = el => (el.dataset.orig ??= el.textContent);
+
+  // Suroviny: „2“ + „žloutky“ i „2 lžíce“ + „sádla“
+  const suroviny = [...document.querySelectorAll('.amt')].map(amt => {
+    const co = amt.parentElement.querySelector('.co');
+    return { amt, co, a: amt.textContent, t: co.firstChild?.nodeType === 3 ? co.firstChild.data : '' };
   });
+  const vPostupu = [...document.querySelectorAll('.mn')];
+  vPostupu.forEach(uloz);
+  const jednotka = document.querySelector('.jedn');
+  if (jednotka) uloz(jednotka);
+
+  function prekresli() {
+    const f = (parseFloat(input.value.replace(',', '.')) || base) / base;
+    for (const s of suroviny) {
+      if (/\p{L}/u.test(s.a) || !s.t) { s.amt.textContent = prepocti(s.a, f, [NOM]); continue; }
+      const novy = prepocti(`${s.a}\u2003${s.t}`, f, [NOM]).split('\u2003');
+      s.amt.textContent = novy[0];
+      s.co.firstChild.data = novy[1];
+    }
+    for (const el of vPostupu) el.textContent = prepocti(el.dataset.orig, f);
+    if (jednotka)
+      jednotka.textContent = prepocti(`${base}\u2003${jednotka.dataset.orig}`, f, [NOM]).split('\u2003')[1];
+  }
+  input.addEventListener('input', prekresli);
+  prekresli();
 })();

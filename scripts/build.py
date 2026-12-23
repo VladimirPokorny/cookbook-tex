@@ -147,6 +147,7 @@ def parse_recipe(path: Path) -> Recipe:
 def tex_to_html(s: str) -> str:
     s = html.escape(s, quote=False)
     reps = [
+        (r"\\mnozstvi\{([^}]*)\}", r'<span class="mn">\1</span>'),
         (r"\\url\{([^}]*)\}", r'<a href="\1">\1</a>'),
         (r"\\href\{([^}]*)\}\{([^}]*)\}", r'<a href="\1">\2</a>'),
         (r"\\textbf\{([^}]*)\}", r"<strong>\1</strong>"),
@@ -227,7 +228,7 @@ def recipe_page(r: Recipe) -> str:
             num = m.group(2).replace(",", ".")
             parts.append(f'<span>Porce: {tex_to_html(m.group(1))}<input id="porce" type="number" '
                          f'min="0.5" step="any" value="{num}" data-base="{num}">'
-                         f'{tex_to_html(m.group(3))}</span>')
+                         f' <span class="jedn">{tex_to_html(m.group(3).strip())}</span></span>')
         else:
             parts.append(f"<span>Porce: {tex_to_html(r.servings)}</span>")
     if r.time:
@@ -240,8 +241,8 @@ def recipe_page(r: Recipe) -> str:
             parts.append(f'<li class="grp">{tex_to_html(text)}</li>')
         else:
             a = tex_to_html(amount)
-            amt = f'<b class="amt" data-orig="{html.escape(a)}">{a}</b> ' if a else ""
-            parts.append(f"<li>{amt}{tex_to_html(text)}</li>")
+            amt = f'<b class="amt">{a}</b> ' if a else ""
+            parts.append(f'<li>{amt}<span class="co">{tex_to_html(text)}</span></li>')
     parts.append("</ul></section><section><h2>Postup</h2><ol class=\"steps\">")
     parts += [f"<li>{tex_to_html(s)}</li>" for s in r.steps]
     parts.append("</ol>")
@@ -252,7 +253,8 @@ def recipe_page(r: Recipe) -> str:
         parts.append(f'<span>Zdroj: <a href="{html.escape(r.source)}">{html.escape(r.source)}</a></span>')
     parts.append(f'<a href="https://github.com/{REPO}/edit/{BRANCH}/recepty/{r.file}">Upravit recept na GitHubu</a>')
     parts.append("</footer>")
-    parts.append(f'<script src="../porce.js"></script>')
+    parts.append('<script src="../slovnik.js"></script><script src="../sklonovani.js"></script>'
+                 '<script src="../porce.js"></script>')
     return page(f"{r.title} – {TITLE}", "\n".join(parts), depth=1)
 
 
@@ -267,6 +269,7 @@ def index_page(groups) -> str:
         parts.append(f'<section class="catgrp"><h2>{html.escape(cat)}</h2><ul class="list">')
         for r in rs:
             words = " ".join([r.title] + [t for _, _, t in r.ingredients]).lower()
+            words = re.sub(r"\\mnozstvi\{([^}]*)\}", r"\1", words)
             serv = f"{r.servings} porce" if r.servings.strip().isdigit() else r.servings
             extra = " · ".join(x for x in [r.time, serv] if x)
             parts.append(f'<li data-q="{html.escape(words)}"><a href="recept/{r.slug}.html">'

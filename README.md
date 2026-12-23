@@ -39,6 +39,19 @@ Za minutu až dvě je recept na webu i v PDF.
 \end{recept}
 ```
 
+### Množství v postupu
+
+Množství v textu postupu zabal do `\mnozstvi{…}` a napiš ho normálně česky ve správném pádu:
+
+```latex
+\krok \mnozstvi{Ke 300 gramům hladké mouky} přidej \mnozstvi{dva žloutky}.
+```
+
+Při změně porcí ho web přepočítá a vyskloňuje: „K 600 gramům hladké mouky přidej čtyři žloutky“.
+Předložku dej dovnitř závorek, aby se mohla změnit (k/ke, s/se). Slova, která se počítají
+(žloutek, lžíce, stroužek…), jsou ve `web/slovnik.js`. Slovo, které tam chybí, se nevyskloňuje,
+přepočítá se jen číslo; stačí ho do slovníku připsat.
+
 Drobnosti: `--` je pomlčka (2--3), `\uv{text}` jsou české uvozovky, `\%` je procento,
 `~\textdegree C` jsou stupně. Na webu se množství přepočítávají podle porcí,
 proto piš čísla do prvního argumentu `\surovina`.

@@ -50,7 +50,14 @@
   }
 
   const hodnota = s => ZLOMKY[s] ?? SLOVEM[s.toLowerCase()] ?? parseFloat(s.replace(',', '.'));
-  const zaokrouhli = n => n >= 20 ? Math.round(n) : Math.round(n * 100) / 100;
+  const METRICKE = /^(g|kg|ml|l|(kilo)?gram\p{L}*|(mili)?lit(r|r\p{L}+))(?!\p{L})/u;
+  // Gramy a litry přesně; kusy a lžíce na čtvrtky, od 3 na půlky, od 10 na celé.
+  function zaokrouhli(n, metricke) {
+    if (metricke) return n >= 20 ? Math.round(n) : Math.round(n * 100) / 100;
+    if (n < 1 && Object.values(ZLOMKY).some(z => Math.abs(n - z) < 0.01)) return n;
+    const krok = n < 0.2 ? 0.125 : n < 3 ? 0.25 : n < 10 ? 0.5 : 1;
+    return Math.max(krok, Math.round(n / krok) * krok);
+  }
   function cislo(n) {
     for (const [k, v] of Object.entries(ZLOMKY)) if (Math.abs(n - v) < 0.01) return k;
     return String(n).replace('.', ',');
@@ -92,7 +99,8 @@
   function prepocti(text, f, pady) {
     const r = rozbor(text, pady);
     if (!r || f === 1) return text;
-    const x = zaokrouhli(hodnota(r.a) * f), y = r.b ? zaokrouhli(hodnota(r.b) * f) : null;
+    const metricke = METRICKE.test(r.zbytek);
+    const x = zaokrouhli(hodnota(r.a) * f, metricke), y = r.b ? zaokrouhli(hodnota(r.b) * f, metricke) : null;
     const n = y ?? x;
     const zapis = k => {
       if (!(r.slovne && r.slovo && Number.isInteger(k) && k >= 1 && k <= 10)) return cislo(k);

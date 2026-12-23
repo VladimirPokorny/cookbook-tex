@@ -9,6 +9,7 @@ Použití:  python3 scripts/build.py
 """
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import os
@@ -192,6 +193,11 @@ def write_latex_list(groups) -> None:
     (BUILD / "seznam.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def asset(name: str) -> str:
+    """Název souboru s otiskem obsahu, aby prohlížeč po změně nepoužil starou verzi."""
+    return f"{name}?v={hashlib.sha256((WEB / name).read_bytes()).hexdigest()[:10]}"
+
+
 def page(title: str, body: str, depth: int = 0) -> str:
     up = "../" * depth
     return f"""<!DOCTYPE html>
@@ -200,7 +206,7 @@ def page(title: str, body: str, depth: int = 0) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
-<link rel="stylesheet" href="{up}style.css">
+<link rel="stylesheet" href="{up}{asset('style.css')}">
 </head>
 <body>
 <header class="top"><a href="{up}index.html" class="brand">{TITLE}</a>
@@ -253,8 +259,7 @@ def recipe_page(r: Recipe) -> str:
         parts.append(f'<span>Zdroj: <a href="{html.escape(r.source)}">{html.escape(r.source)}</a></span>')
     parts.append(f'<a href="https://github.com/{REPO}/edit/{BRANCH}/recepty/{r.file}">Upravit recept na GitHubu</a>')
     parts.append("</footer>")
-    parts.append('<script src="../slovnik.js"></script><script src="../sklonovani.js"></script>'
-                 '<script src="../porce.js"></script>')
+    parts.append("".join(f'<script src="../{asset(n)}"></script>' for n in ("slovnik.js", "sklonovani.js", "porce.js")))
     return page(f"{r.title} – {TITLE}", "\n".join(parts), depth=1)
 
 

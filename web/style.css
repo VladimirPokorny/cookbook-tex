@@ -56,3 +56,10 @@ h2 { font-family: system-ui, sans-serif; font-size: 1.1rem; margin: 1.5rem 0 .5r
   font: .85rem system-ui, sans-serif; color: var(--seda); word-break: break-all;
 }
 @media print { .top, .rfoot, #hledat { display: none; } body { background: #fff; } }
+.btn, .top nav a { white-space: nowrap; }
+@media (max-width: 480px) {
+  .top { padding: .7rem .8rem; gap: .6rem; }
+  .top nav { gap: .7rem; font-size: .9rem; }
+  .brand { font-size: 1.05rem; }
+  .btn { padding: .3rem .55rem; font-size: .8rem; }
+}

@@ -7,7 +7,20 @@
 \RequirePackage{lmodern}
 \RequirePackage{textcomp}
 \RequirePackage{babel}
-\babelprovide[import,main]{czech}
+\newif\ifrecept@en
+\DeclareOption{english}{\recept@entrue}
+\ProcessOptions\relax
+\ifrecept@en
+  \babelprovide[import,main]{english}
+  \newcommand{\txtPorce}{Serves/makes}\newcommand{\txtCas}{Time}
+  \newcommand{\txtSuroviny}{Ingredients}\newcommand{\txtPostup}{Method}
+  \newcommand{\txtPoznamka}{Note}\newcommand{\txtZdroj}{Source}
+\else
+  \babelprovide[import,main]{czech}
+  \newcommand{\txtPorce}{Porce}\newcommand{\txtCas}{Čas}
+  \newcommand{\txtSuroviny}{Suroviny}\newcommand{\txtPostup}{Postup}
+  \newcommand{\txtPoznamka}{Poznámka}\newcommand{\txtZdroj}{Zdroj}
+\fi
 \RequirePackage[a4paper,margin=2.2cm]{geometry}
 \RequirePackage{xcolor}
 \RequirePackage{enumitem}
@@ -40,10 +53,10 @@
 \newcommand{\porce}[1]{\def\recept@porce{#1}}
 \newcommand{\cas}[1]{\def\recept@cas{#1}}
 \newcommand{\kategorie}[1]{} % používá jen skript pro řazení
-\newcommand{\zdroj}[1]{\par\medskip{\small\color{seda}Zdroj: \url{#1}}\par}
+\newcommand{\zdroj}[1]{\par\medskip{\small\color{seda}\txtZdroj: \url{#1}}\par}
 \newcommand{\poznamka}[1]{%
   \par\medskip\needspace{3\baselineskip}
-  {\color{akcent}\bfseries Poznámka}\par
+  {\color{akcent}\bfseries \txtPoznamka}\par
   {\itshape #1}\par}
 
 % --- recept ---
@@ -63,13 +76,13 @@
 % Řádek s porcemi a časem — vypíše se automaticky před surovinami
 \newcommand{\recept@info}{%
   {\color{seda}%
-   \ifx\recept@porce\empty\else Porce: \recept@porce\fi
-   \ifx\recept@cas\empty\else\quad Čas: \recept@cas\fi}%
+   \ifx\recept@porce\empty\else \txtPorce: \recept@porce\fi
+   \ifx\recept@cas\empty\else\quad \txtCas: \recept@cas\fi}%
   \par\vspace{0.8em}}
 
 \newenvironment{suroviny}{%
   \recept@info
-  {\large\bfseries Suroviny\par}\vspace{0.2em}%
+  {\large\bfseries \txtSuroviny\par}\vspace{0.2em}%
   \begin{multicols}{2}%
   \begin{itemize}[leftmargin=*,itemsep=1pt,label={\color{akcent}\textbullet}]%
 }{%
@@ -80,7 +93,7 @@
 \newcommand{\skupina}[1]{\item[] \hspace*{-\leftmargin}\textit{#1}}
 
 \newenvironment{postup}{%
-  \vspace{0.5em}{\large\bfseries Postup\par}\vspace{0.2em}%
+  \vspace{0.5em}{\large\bfseries \txtPostup\par}\vspace{0.2em}%
   \begin{enumerate}[leftmargin=*,itemsep=4pt,
      label={\color{akcent}\bfseries\arabic*.}]%
 }{%

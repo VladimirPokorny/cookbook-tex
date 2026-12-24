@@ -39,6 +39,13 @@ Za minutu až dvě je recept na webu i v PDF.
 \end{recept}
 ```
 
+### Anglická verze
+
+Anglické recepty jsou ve složce `recepty/en/` a používají stejné příkazy. Když má anglický soubor
+stejný název jako český (např. `recepty/gulas.tex` a `recepty/en/gulas.tex`), propojí je na webu
+přepínač jazyka. Recept bez překladu zůstane jen v jednom jazyce. Změny v českém receptu se do
+anglického nepřenášejí samy, uprav oba soubory. Množná čísla pro přepočet porcí jsou ve `web/english.js`.
+
 ### Množství v postupu
 
 Množství v textu postupu zabal do `\mnozstvi{…}` a napiš ho normálně česky ve správném pádu:
@@ -60,8 +67,8 @@ proto piš čísla do prvního argumentu `\surovina`.
 
 ```bash
 python3 scripts/build.py                 # vygeneruje build/seznam.tex a site/
-latexmk -pdf kucharka.tex                # PDF
-cp kucharka.pdf site/ && python3 -m http.server -d site   # náhled webu na http://localhost:8000
+latexmk -pdf kucharka.tex cookbook.tex   # česká a anglická PDF
+cp kucharka.pdf site/ && cp cookbook.pdf site/en/ && python3 -m http.server -d site   # náhled webu na http://localhost:8000
 ```
 
 ## První nastavení na GitHubu
@@ -73,7 +80,7 @@ cp kucharka.pdf site/ && python3 -m http.server -d site   # náhled webu na http
 
 | Soubor | Co dělá |
 |---|---|
-| `kucharka.tex` | hlavní dokument (titulní strana, obsah) |
+| `kucharka.tex`, `cookbook.tex` | hlavní dokumenty českého a anglického PDF |
 | `kucharka.sty` | vzhled receptů v PDF |
 | `recepty/*.tex` | recepty (soubory začínající `_` se přeskakují) |
 | `scripts/build.py` | seřadí recepty pro LaTeX a vygeneruje web |

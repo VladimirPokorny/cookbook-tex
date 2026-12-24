@@ -31,10 +31,14 @@ jobs:
       - name: PDF (LaTeX)
         uses: xu-cheng/latex-action@v3
         with:
-          root_file: kucharka.tex
+          root_file: |
+            kucharka.tex
+            cookbook.tex
 
       - name: Přidat PDF na web
-        run: cp kucharka.pdf site/kucharka.pdf
+        run: |
+          cp kucharka.pdf site/kucharka.pdf
+          cp cookbook.pdf site/en/cookbook.pdf
 
       - uses: actions/upload-pages-artifact@v3
         with:

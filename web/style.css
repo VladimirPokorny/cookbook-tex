@@ -1,6 +1,6 @@
-/* Písma: Bree Serif (TypeTogether) a Alegreya Sans (Huerta Tipográfica), licence OFL v pisma/OFL.txt */
-@font-face { font-family: "Bree Serif"; font-weight: 400; font-display: swap; src: url(pisma/bree-serif-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
-@font-face { font-family: "Bree Serif"; font-weight: 400; font-display: swap; src: url(pisma/bree-serif-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+/* Písma: Gabriela (Eduardo Tunni) a Alegreya Sans (Huerta Tipográfica), licence OFL v pisma/OFL.txt */
+@font-face { font-family: "Gabriela"; font-weight: 400; font-display: swap; src: url(pisma/gabriela-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Gabriela"; font-weight: 400; font-display: swap; src: url(pisma/gabriela-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 @font-face { font-family: "Alegreya Sans"; font-weight: 400; font-display: swap; src: url(pisma/alegreya-sans-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
 @font-face { font-family: "Alegreya Sans"; font-weight: 400; font-display: swap; src: url(pisma/alegreya-sans-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 @font-face { font-family: "Alegreya Sans"; font-weight: 500; font-display: swap; src: url(pisma/alegreya-sans-latin-ext-500-normal.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
@@ -8,16 +8,16 @@
 @font-face { font-family: "Alegreya Sans"; font-weight: 700; font-display: swap; src: url(pisma/alegreya-sans-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
 @font-face { font-family: "Alegreya Sans"; font-weight: 700; font-display: swap; src: url(pisma/alegreya-sans-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 
-/* Smaltovaný hrnec: bílá plocha, kobaltový lem. Utěrky: každá kategorie má svou vazbu. */
+/* Cibulák: bílý porcelán a jediná barva, kobalt. Každá kategorie má svůj talíř (scripts/kresli_cibulak.py). */
 :root {
   --smalt: #ffffff;
-  --stin: #eef3f9;
-  --kobalt: #1c479b;
-  --inkoust: #15233f;
+  --stin: #e9f0fb;
+  --kobalt: #1b3a8c;
+  --inkoust: #14234a;
   --popel: #56637a;
-  --linka: #cfd9e8;
-  --zloutek: #fff1bd;
-  --nadpis: "Bree Serif", Rockwell, Georgia, serif;
+  --linka: #c6d5ee;
+  --zloutek: #e9f0fb;
+  --nadpis: "Gabriela", "Palatino Linotype", Palatino, Georgia, serif;
   --text: "Alegreya Sans", "Gill Sans", "Trebuchet MS", sans-serif;
   --okraj: clamp(1.1rem, 4vw, 3rem);
 }
@@ -26,13 +26,13 @@
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; color-scheme: light; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body {
-  margin: 0; border-top: 9px solid var(--kobalt);
+  margin: 0;
   background: var(--smalt); color: var(--inkoust);
   font: 1.1875rem/1.5 var(--text); font-variant-numeric: lining-nums;
 }
 a { color: var(--kobalt); text-decoration-thickness: 1px; text-underline-offset: .18em; }
 a:hover { text-decoration-thickness: 2px; }
-:focus-visible { outline: 3px solid #f0b400; outline-offset: 2px; }
+:focus-visible { outline: 3px solid #6d93dd; outline-offset: 2px; }
 h1, h2 { font-family: var(--nadpis); font-weight: 400; line-height: 1.1; color: var(--kobalt); margin: 0; text-wrap: balance; }
 button, input { font: inherit; color: inherit; }
 
@@ -48,90 +48,78 @@ button, input { font: inherit; color: inherit; }
 }
 @media (max-width: 380px) { .brand span { display: none; } }
 
-/* ---------- utěrky ---------- */
-.uterka {
-  --a: 28 71 155; --b: 28 71 155;
-  background-color: #fff;
-  background-image: linear-gradient(90deg, rgb(var(--a) / .55) 50%, transparent 0), linear-gradient(rgb(var(--a) / .55) 50%, transparent 0);
-  background-size: 22px 22px; background-position: 5px 5px;
-}
-/* okénko: tenké dvojité linky */
-.u1, .u13 {
-  background-image:
-    linear-gradient(90deg, rgb(var(--a) / .9) 3px, transparent 0 6px, rgb(var(--b) / .7) 6px 8px, transparent 0),
-    linear-gradient(rgb(var(--a) / .9) 3px, transparent 0 6px, rgb(var(--b) / .7) 6px 8px, transparent 0);
-  background-size: 28px 28px;
-}
-/* široký pruh se dvěma linkami */
-.u4, .u5, .u6, .u11 {
-  background-image:
-    linear-gradient(90deg, transparent 6px, rgb(var(--b) / .75) 6px 9px, transparent 0 13px, rgb(var(--a) / .6) 13px 31px, transparent 0 35px, rgb(var(--b) / .75) 35px 38px, transparent 0),
-    linear-gradient(transparent 6px, rgb(var(--b) / .75) 6px 9px, transparent 0 13px, rgb(var(--a) / .6) 13px 31px, transparent 0 35px, rgb(var(--b) / .75) 35px 38px, transparent 0);
-  background-size: 52px 52px; background-position: 2px 0;
-}
-/* svislé proužky s příčným lemem */
-.u2, .u7, .u12 {
-  background-image:
-    linear-gradient(90deg, rgb(var(--a) / .8) 7px, transparent 0 11px, rgb(var(--b) / .8) 11px 13px, transparent 0),
-    linear-gradient(rgb(var(--a) / .35) 9px, transparent 0);
-  background-size: 20px 100%, 100% 40px;
-}
-.u1 { --a: 226 158 0; --b: 28 71 155; }
-.u2 { --a: 200 45 32; --b: 28 71 155; }
-.u3 { --a: 222 104 18; }
-.u5 { --a: 45 122 58; --b: 200 45 32; }
-.u6 { --a: 200 45 32; --b: 226 158 0; }
-.u7 { --a: 84 106 140; --b: 226 158 0; }
-.u8 { --a: 62 136 50; }
-.u9 { --a: 128 52 110; }
-.u10 { --a: 190 28 40; }
-.u11 { --a: 156 96 28; --b: 90 52 14; }
-.u12 { --a: 0 120 128; --b: 226 158 0; }
-.u13 { --a: 21 35 63; --b: 28 71 155; }
-.u3 { background-size: 34px 34px; }
-.u9 { background-size: 28px 28px; }
-.u10 { background-size: 16px 16px; }
+/* ---------- talíře ---------- */
+.u0 { --talir: url(cibulak/talir-0.svg); }
+.u1 { --talir: url(cibulak/talir-1.svg); }
+.u2 { --talir: url(cibulak/talir-2.svg); }
+.u3 { --talir: url(cibulak/talir-3.svg); }
+.u4 { --talir: url(cibulak/talir-4.svg); }
+.u5 { --talir: url(cibulak/talir-5.svg); }
+.u6 { --talir: url(cibulak/talir-6.svg); }
+.u7 { --talir: url(cibulak/talir-7.svg); }
+.u8 { --talir: url(cibulak/talir-8.svg); }
+.u9 { --talir: url(cibulak/talir-9.svg); }
+.u10 { --talir: url(cibulak/talir-10.svg); }
+.u11 { --talir: url(cibulak/talir-11.svg); }
+.u12 { --talir: url(cibulak/talir-12.svg); }
+.u13 { --talir: url(cibulak/talir-13.svg); }
+.uterka { background: var(--talir) center / contain no-repeat; border-radius: 50%; }
 
 /* ---------- úvod ---------- */
-.uvod { padding: clamp(1.2rem, 5vw, 3.5rem) var(--okraj) 0; max-width: 78rem; margin: 0 auto; }
-.uvod h1 { font-size: clamp(3.6rem, 17vw, 8.5rem); line-height: .95; letter-spacing: -.025em; margin-left: -.04em; }
-.uvod .lead { margin: .7rem 0 1.4rem; max-width: 34rem; font-size: 1.3rem; line-height: 1.35; }
-.hledani { display: flex; flex-wrap: wrap; gap: .6rem; max-width: 46rem; }
+/* celá úvodní stránka leží na velkém talíři na kobaltovém ubrusu */
+.home .top { max-width: none; background: var(--kobalt); color: #fff; }
+.home .top a { color: #fff; }
+.uvod {
+  --d: max(165vw, 40rem);
+  position: relative; overflow: hidden; isolation: isolate; background: var(--kobalt);
+  height: calc(var(--d) * .93); display: grid; place-content: center; justify-items: center; text-align: center;
+  padding-bottom: calc(var(--d) * .115);
+}
+.uvod::before {
+  content: ""; position: absolute; z-index: -1; left: 50%; bottom: calc(var(--d) * .02); width: var(--d); height: var(--d); margin-left: calc(var(--d) / -2);
+  background: url(cibulak/velky.svg) center / contain no-repeat;
+}
+.uvod > * { width: calc(var(--d) * .53); max-width: 88vw; }
+.uvod h1 { font-size: calc(var(--d) * .094); line-height: 1; }
+.uvod .lead { margin: .5rem auto 1.1rem; max-width: 22rem; font-size: 1.2rem; line-height: 1.3; }
+@media (min-width: 640px) { .uvod { --d: 50rem; } .uvod .lead { font-size: 1.35rem; } }
+.hledani { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
 #hledat {
-  flex: 1 1 100%; min-width: 0; height: 3.4rem; padding: 0 1.1rem; font-size: 1.2rem;
-  background: var(--smalt); border: 3px solid var(--kobalt); border-radius: 12px; -webkit-appearance: none; appearance: none;
+  flex: 1 1 100%; min-width: 0; height: 3.4rem; padding: 0 1.2rem; font-size: 1.15rem;
+  background: var(--smalt); border: 2px solid var(--kobalt); border-radius: 2rem; -webkit-appearance: none; appearance: none;
 }
 #hledat::placeholder { color: var(--popel); opacity: 1; }
 .tl {
-  min-height: 2.9rem; padding: 0 1.1rem; border: 0; border-radius: 8px; cursor: pointer;
+  min-height: 2.9rem; padding: 0 1.1rem; border: 0; border-radius: 2rem; cursor: pointer;
   background: var(--stin); color: var(--kobalt); font-weight: 700;
 }
 .tl:hover { background: #dfe8f4; }
 .tl[aria-pressed="true"] { background: var(--kobalt); color: #fff; }
-@media (min-width: 720px) { #hledat { flex: 1 1 20rem; } .tl { min-height: 3.4rem; } }
 
-/* věšák: utěrky visí na modré tyči */
+/* při hledání se talíř uklidí, aby byly výsledky hned vidět */
+.hleda .uvod { height: auto; padding: .4rem 0 1.4rem; }
+.hleda .uvod::before, .hleda .uvod h1, .hleda .uvod .lead { display: none; }
+
+/* talíře v kredenci */
 .vesak {
-  list-style: none; margin: 2.4rem auto 0; padding: 0 calc(var(--okraj) - .5rem); max-width: 78rem;
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); row-gap: 1.5rem;
+  list-style: none; margin: 2.2rem auto 0; padding: 0 calc(var(--okraj) - .4rem); max-width: 78rem;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); row-gap: 1.4rem;
 }
-.vesak li { border-top: 5px solid var(--kobalt); }
-.vesak a { display: block; padding: 0 .5rem; text-decoration: none; color: var(--inkoust); line-height: 1.15; font-weight: 700; font-size: 1.05rem; }
-.vesak .uterka { display: block; position: relative; height: 6.6rem; margin: 9px 0 .5rem; border-bottom: 4px solid rgb(var(--b)); box-shadow: 0 0 0 1px rgb(var(--a) / .35); transform-origin: 50% -14px; }
-.vesak .uterka::before { content: ""; position: absolute; left: 50%; top: -17px; width: 12px; height: 17px; margin-left: -6px; border: 3px solid rgb(var(--a)); border-bottom: 0; border-radius: 7px 7px 0 0; }
+.vesak a { display: block; padding: 0 .3rem; text-align: center; text-decoration: none; color: var(--inkoust); line-height: 1.15; font-weight: 700; font-size: 1.05rem; }
+.vesak .uterka { display: block; aspect-ratio: 1; margin-bottom: .45rem; }
 .vesak small { display: block; margin-top: .1rem; font-size: 1rem; font-weight: 400; color: var(--popel); }
 .vesak a:hover { color: var(--kobalt); }
-@media (min-width: 720px) { .vesak { grid-template-columns: repeat(7, 1fr); } .vesak .uterka { height: 8.5rem; } }
+@media (min-width: 720px) { .vesak { grid-template-columns: repeat(7, 1fr); row-gap: 2rem; } .vesak a { padding: 0 .6rem; } }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .vesak .uterka { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
-  .vesak a:hover .uterka { transform: rotate(-3deg); }
+  .vesak .uterka { transition: transform .6s cubic-bezier(.2, .8, .3, 1); }
+  .vesak a:hover .uterka { transform: rotate(-20deg); }
 }
 
 /* seznamy receptů */
 .seznamy { max-width: 78rem; margin: 0 auto; padding: 1rem var(--okraj) 4rem; }
 .catgrp { padding-top: 2.6rem; scroll-margin-top: 0; }
 .catgrp h2 { display: flex; align-items: center; gap: .8rem; font-size: 1.9rem; margin-bottom: .5rem; }
-.catgrp h2 .uterka { zoom: .6; width: 4rem; height: 4rem; flex: none; box-shadow: 0 0 0 1px rgb(var(--a) / .35); }
+.catgrp h2 .uterka { width: 4.2rem; height: 4.2rem; flex: none; }
 .list { list-style: none; padding: 0; margin: 0; column-gap: 3rem; }
 @media (min-width: 720px) { .list { columns: 2; } }
 @media (min-width: 1080px) { .list { columns: 3; } }
@@ -142,20 +130,25 @@ button, input { font: inherit; color: inherit; }
 .prazdno { padding-top: 2rem; font-size: 1.25rem; max-width: 32rem; }
 
 /* ---------- recept ---------- */
-.pruh { height: clamp(4rem, 12vw, 7rem); border-bottom: 5px solid rgb(var(--b)); }
+.pruh { position: relative; height: clamp(4.4rem, 11vw, 6.5rem); border-radius: 0; background: url(cibulak/pas.svg) center / auto 100% repeat-x; }
+.pruh::after {
+  content: ""; position: absolute; top: 45%; right: max(var(--okraj), calc(50vw - 39rem + var(--okraj)));
+  width: clamp(7.5rem, 20vw, 13rem); aspect-ratio: 1; background: var(--talir) center / contain no-repeat;
+}
 .recept { max-width: 78rem; margin: 0 auto; padding: 1.3rem var(--okraj) 4rem; }
-.zpet { font-weight: 500; }
-.recept h1 { font-size: clamp(2.3rem, 8.5vw, 4.2rem); letter-spacing: -.015em; margin: .5rem 0 1.1rem; max-width: 24ch; }
+.zpet { font-weight: 500; display: inline-block; max-width: calc(100% - 9rem); }
+.recept h1 { font-size: clamp(2.3rem, 8.5vw, 4.2rem); margin: 2.4rem 0 1.1rem; max-width: 20ch; }
+@media (min-width: 720px) { .recept h1 { margin-top: .5rem; max-width: min(22ch, calc(100% - 15rem)); } }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.8rem; margin: 0 0 1rem; }
 .porce { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
-.pocet { display: inline-flex; border: 3px solid var(--kobalt); border-radius: 12px; overflow: hidden; }
+.pocet { display: inline-flex; border: 2px solid var(--kobalt); border-radius: 2rem; overflow: hidden; }
 .pocet button { width: 2.9rem; height: 2.7rem; border: 0; background: var(--stin); color: var(--kobalt); font-size: 1.6rem; line-height: 1; font-weight: 700; cursor: pointer; touch-action: manipulation; }
 .pocet button:hover { background: #dfe8f4; }
 #porce { width: 3.6rem; height: 2.7rem; border: 0; text-align: center; font-size: 1.35rem; font-weight: 700; background: #fff; border-radius: 0; -moz-appearance: textfield; appearance: textfield; }
 #porce::-webkit-inner-spin-button, #porce::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: .6rem 0; }
 .chips b { font-weight: 500; margin-right: .2rem; }
-.chips a { background: var(--stin); border-radius: 6px; padding: .4rem .75rem; text-decoration: none; font-weight: 700; line-height: 1.2; }
+.chips a { background: var(--stin); border-radius: 2rem; padding: .4rem .9rem; text-decoration: none; font-weight: 700; line-height: 1.2; }
 .chips a:hover { background: #dfe8f4; }
 .intro { font-size: 1.3rem; line-height: 1.45; max-width: 38rem; margin: 1.2rem 0 0; }
 
@@ -185,7 +178,7 @@ button, input { font: inherit; color: inherit; }
 @media (min-width: 520px) { .steps figure { margin-left: 0; } }
 .steps figure img { display: block; width: 100%; max-width: 34rem; height: auto; }
 .steps figcaption { font-size: 1.05rem; line-height: 1.35; color: var(--popel); margin-top: .5rem; max-width: 30rem; }
-.note { background: var(--zloutek); padding: 1rem 1.2rem; margin: .6rem 0 0; border-radius: 4px; }
+.note { background: var(--zloutek); padding: 1rem 1.2rem; margin: .6rem 0 0; border: 2px solid var(--kobalt); outline: 1px solid var(--kobalt); outline-offset: 3px; }
 section > .chips { margin-top: 2rem; }
 .displej { display: inline-flex; align-items: center; }
 .rfoot { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--linka); display: flex; flex-wrap: wrap; gap: .4rem 2rem; font-size: 1.05rem; overflow-wrap: anywhere; }

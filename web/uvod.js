@@ -16,7 +16,9 @@
       if (!li.hidden) kolik++;
     }
     document.querySelectorAll('.catgrp').forEach(g => { g.hidden = !g.querySelector('li:not([hidden])'); });
-    document.querySelector('.vesak').hidden = slova.length > 0 || jenRychle;
+    const hleda = slova.length > 0 || jenRychle;
+    document.body.classList.toggle('hleda', hleda);
+    document.querySelector('.vesak').hidden = hleda;
     document.querySelector('.prazdno').hidden = kolik > 0;
   }
   q.addEventListener('input', filtruj);

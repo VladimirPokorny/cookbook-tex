@@ -368,8 +368,8 @@ def page(title: str, body: str, lang: Lang, other_url: str, in_recipe: bool = Fa
 <title>{html.escape(title)}</title>
 <link rel="alternate" hreflang="{other.code}" href="{root}{other_url}">
 <link rel="icon" href="{root}ikona.svg" type="image/svg+xml">
-<meta name="theme-color" content="#1c479b">
-<link rel="preload" href="{root}pisma/bree-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#1b3a8c">
+<link rel="preload" href="{root}pisma/gabriela-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{root}{asset('style.css')}">
 </head>
 <body{'' if in_recipe else ' class="home"'}>

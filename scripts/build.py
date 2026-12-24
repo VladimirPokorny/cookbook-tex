@@ -326,7 +326,7 @@ def add_url(lang: Lang) -> str:
             f"?filename={lang.t['new']}&value={quote(tpl)}")
 
 
-POT = ('<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12h22v12a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="#fff" '
+POT = ('<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12h22v12a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="none" '
        'stroke="currentColor" stroke-width="2.4"/><path d="M3 11.5h26M12 7.5h8M2 17h3M27 17h3" stroke="currentColor" '
        'stroke-width="3.2" stroke-linecap="round"/></svg>')
 
@@ -368,8 +368,8 @@ def page(title: str, body: str, lang: Lang, other_url: str, in_recipe: bool = Fa
 <title>{html.escape(title)}</title>
 <link rel="alternate" hreflang="{other.code}" href="{root}{other_url}">
 <link rel="icon" href="{root}ikona.svg" type="image/svg+xml">
-<meta name="theme-color" content="#1c479b">
-<link rel="preload" href="{root}pisma/bree-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#1a2456">
+<link rel="preload" href="{root}pisma/rakkas-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{root}{asset('style.css')}">
 </head>
 <body{'' if in_recipe else ' class="home"'}>

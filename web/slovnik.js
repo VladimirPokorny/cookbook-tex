@@ -52,6 +52,18 @@ f | švestka, švestky, švestce, švestku, švestce, švestkou | švestky, šve
 m | knedlík, knedlíku, knedlíku, knedlík, knedlíku, knedlíkem | knedlíky, knedlíků, knedlíkům, knedlíky, knedlících, knedlíky
 m | závin, závinu, závinu, závin, závinu, závinem | záviny, závinů, závinům, záviny, závinech, záviny
 f | bábovka, bábovky, bábovce, bábovku, bábovce, bábovkou | bábovky, bábovek, bábovkám, bábovky, bábovkách, bábovkami
+n | kuře, kuřete, kuřeti, kuře, kuřeti, kuřetem | kuřata, kuřat, kuřatům, kuřata, kuřatech, kuřaty
+f | kachna, kachny, kachně, kachnu, kachně, kachnou | kachny, kachen, kachnám, kachny, kachnách, kachnami
+f | pizza, pizzy, pizze, pizzu, pizze, pizzou | pizzy, pizz, pizzám, pizzy, pizzách, pizzami
+f | půlka, půlky, půlce, půlku, půlce, půlkou | půlky, půlek, půlkám, půlky, půlkách, půlkami
+m | květák, květáku, květáku, květák, květáku, květákem | květáky, květáků, květákům, květáky, květácích, květáky
+f | limetka, limetky, limetce, limetku, limetce, limetkou | limetky, limetek, limetkám, limetky, limetkách, limetkami
+f | jarní cibulka, jarní cibulky, jarní cibulce, jarní cibulku, jarní cibulce, jarní cibulkou | jarní cibulky, jarních cibulek, jarním cibulkám, jarní cibulky, jarních cibulkách, jarními cibulkami
+f | červená cibule, červené cibule, červené cibuli, červenou cibuli, červené cibuli, červenou cibulí | červené cibule, červených cibulí, červeným cibulím, červené cibule, červených cibulích, červenými cibulemi
+m | koláč, koláče, koláči, koláč, koláči, koláčem | koláče, koláčů, koláčům, koláče, koláčích, koláči
+m | bochník, bochníku, bochníku, bochník, bochníku, bochníkem | bochníky, bochníků, bochníkům, bochníky, bochnících, bochníky
+m | medovník, medovníku, medovníku, medovník, medovníku, medovníkem | medovníky, medovníků, medovníkům, medovníky, medovnících, medovníky
+n | rozšlehané vejce, rozšlehaného vejce, rozšlehanému vejci, rozšlehané vejce, rozšlehaném vejci, rozšlehaným vejcem | rozšlehaná vejce, rozšlehaných vajec, rozšlehaným vejcím, rozšlehaná vejce, rozšlehaných vejcích, rozšlehanými vejci
 `.trim().split('\n').map(l => {
     const [rod, sg, pl] = l.split('|').map(x => x.trim());
     return { rod, sg: sg.split(/,\s*/), pl: pl.split(/,\s*/) };

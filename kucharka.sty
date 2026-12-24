@@ -14,11 +14,13 @@
   \babelprovide[import,main]{english}
   \newcommand{\txtPorce}{Serves/makes}\newcommand{\txtCas}{Time}
   \newcommand{\txtSuroviny}{Ingredients}\newcommand{\txtPostup}{Method}
+  \newcommand{\txtViz}{Technique}\newcommand{\txtStr}{p.}
   \newcommand{\txtPoznamka}{Note}\newcommand{\txtZdroj}{Source}
 \else
   \babelprovide[import,main]{czech}
   \newcommand{\txtPorce}{Porce}\newcommand{\txtCas}{Čas}
   \newcommand{\txtSuroviny}{Suroviny}\newcommand{\txtPostup}{Postup}
+  \newcommand{\txtViz}{Postup}\newcommand{\txtStr}{str.}
   \newcommand{\txtPoznamka}{Poznámka}\newcommand{\txtZdroj}{Zdroj}
 \fi
 \RequirePackage[a4paper,margin=2.2cm]{geometry}
@@ -27,6 +29,8 @@
 \RequirePackage{multicol}
 \RequirePackage{titlesec}
 \RequirePackage{needspace}
+\RequirePackage{graphicx}
+\graphicspath{{obrazky/}}
 \RequirePackage[hidelinks]{hyperref}
 
 % české uvozovky „…“
@@ -100,6 +104,22 @@
   \end{enumerate}%
 }
 \newcommand{\krok}{\item}
+
+% --- technologické postupy ---
+% \technikaid nastavuje vygenerovaný seznam, odkazuje se přes \viz{název-souboru}
+\newcommand{\technikaid}[1]{\gdef\technika@id{#1}}
+\newenvironment{technika}[1]{%
+  \begin{recept}{#1}%
+  \def\@currentlabelname{#1}\label{technika:\technika@id}%
+}{%
+  \end{recept}%
+}
+\newcommand{\uvod}[1]{\recept@info #1\par\vspace{0.6em}\let\recept@info\relax}
+\newcommand{\viz}[1]{\par\smallskip{\small\color{seda}\txtViz:
+  \hyperref[technika:#1]{\nameref*{technika:#1}} (\txtStr~\pageref{technika:#1})}\par}
+\newcommand{\obrazek}[2]{\par\nopagebreak\smallskip
+  {\centering\includegraphics[width=0.52\linewidth]{#1}\\*
+   {\small\itshape\color{seda}#2}\par}\smallskip}
 
 % Množství v textu; na webu se přepočítá podle porcí a vyskloňuje
 \newcommand{\mnozstvi}[1]{#1}

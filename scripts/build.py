@@ -25,6 +25,8 @@ RECIPES = ROOT / "recepty"
 BUILD = ROOT / "build"
 SITE = ROOT / "site"
 WEB = ROOT / "web"
+TECHNIQUES = ROOT / "techniky"
+IMAGES = ROOT / "obrazky"
 
 REPO = os.environ.get("GITHUB_REPOSITORY", "VladimirPokorny/cookbook-tex")
 BRANCH = os.environ.get("KUCHARKA_BRANCH", "master")
@@ -34,6 +36,7 @@ BRANCH = os.environ.get("KUCHARKA_BRANCH", "master")
 class Lang:
     code: str
     src: Path            # složka s recepty
+    tech: Path           # složka s technologickými postupy
     out: str             # složka na webu ("" = kořen)
     list_file: str       # seznam pro LaTeX
     pdf: str
@@ -43,24 +46,24 @@ class Lang:
 
 
 CS = Lang(
-    "cs", RECIPES, "", "seznam.tex", "kucharka.pdf",
+    "cs", RECIPES, TECHNIQUES, "", "seznam.tex", "kucharka.pdf",
     ("slovnik.js", "sklonovani.js", "porce.js"),
     ("Snídaně a pomazánky", "Občerstvení", "Polévky", "Hlavní jídla", "Italská kuchyně", "Vietnamská kuchyně", "Přílohy",
      "Saláty", "Moučníky", "Cukroví", "Pečivo", "Nápoje"),
     dict(title="Kuchařka", add="+ Přidat recept", new="novy-recept.tex", servings="Porce", time="Čas",
          ingredients="Suroviny", steps="Postup", note="Poznámka", source="Zdroj",
          edit="Upravit recept na GitHubu", count="receptů", download="Stáhnout celou kuchařku v PDF",
-         search="Hledat recept nebo surovinu…", unit="porce", other="Ostatní", switch="English"),
+         search="Hledat recept nebo surovinu…", unit="porce", other="Ostatní", switch="English", techniques="Technologické postupy", see="Postupy"),
 )
 EN = Lang(
-    "en", RECIPES / "en", "en", "seznam-en.tex", "cookbook.pdf",
+    "en", RECIPES / "en", TECHNIQUES / "en", "en", "seznam-en.tex", "cookbook.pdf",
     ("english.js", "porce.js"),
     ("Breakfasts and Spreads", "Party Food", "Soups", "Main Courses", "Italian Cuisine", "Vietnamese Cuisine", "Side Dishes",
      "Salads", "Desserts", "Christmas Biscuits", "Breads and Yeast Bakes", "Drinks"),
     dict(title="Cookbook", add="+ Add recipe", new="new-recipe.tex", servings="Serves", time="Time",
          ingredients="Ingredients", steps="Method", note="Note", source="Source",
          edit="Edit this recipe on GitHub", count="recipes", download="Download the whole cookbook as a PDF",
-         search="Search for a recipe or ingredient…", unit="servings", other="Other", switch="Česky"),
+         search="Search for a recipe or ingredient…", unit="servings", other="Other", switch="Česky", techniques="Techniques", see="Techniques"),
 )
 
 
@@ -133,11 +136,13 @@ class Recipe:
     source: str
     ingredients: list[tuple[str, str, str]] = field(default_factory=list)  # (typ, množství, text)
     steps: list[str] = field(default_factory=list)
+    intro: str = ""
+    links: list[str] = field(default_factory=list)  # související postupy (\\viz)
 
 
 def parse_recipe(path: Path) -> Recipe:
     tex = strip_comments(path.read_text(encoding="utf-8"))
-    m = re.search(r"\\begin\{recept\}\s*", tex)
+    m = re.search(r"\\begin\{(?:recept|technika)\}\s*", tex)
     if not m:
         raise ValueError(f"{path.name}: chybí \\begin{{recept}}{{Název}}")
     title, _ = read_group(tex, m.end())
@@ -168,6 +173,8 @@ def parse_recipe(path: Path) -> Recipe:
         source=first_arg(tex, "zdroj"),
         ingredients=items,
         steps=[s for s in steps if s],
+        intro=" ".join(first_arg(tex, "uvod").split()),
+        links=[a[0].strip() for a in command_args(tex, "viz", 1)],
     )
 
 
@@ -175,6 +182,8 @@ def parse_recipe(path: Path) -> Recipe:
 def tex_to_html(s: str) -> str:
     s = html.escape(s, quote=False)
     reps = [
+        (r"\s*\\obrazek\{([^}]*)\}\{([^}]*)\}",
+         r'<figure><img src="@ROOT@obrazky/\1.svg" alt="" loading="lazy"><figcaption>\2</figcaption></figure>'),
         (r"\\mnozstvi\{([^}]*)\}", r'<span class="mn">\1</span>'),
         (r"\\url\{([^}]*)\}", r'<a href="\1">\1</a>'),
         (r"\\href\{([^}]*)\}\{([^}]*)\}", r'<a href="\1">\2</a>'),
@@ -212,13 +221,17 @@ def grouped(recipes: list[Recipe], lang: Lang) -> list[tuple[str, list[Recipe]]]
 
 
 # ------------------------------------------------------------------ výstupy
-def write_latex_list(groups, lang: Lang) -> None:
+def write_latex_list(groups, techniques: list[Recipe], lang: Lang) -> None:
     BUILD.mkdir(exist_ok=True)
     folder = lang.src.relative_to(ROOT).as_posix()
     lines = ["% Vygenerováno skriptem scripts/build.py — neupravujte ručně."]
     for cat, rs in groups:
         lines.append(f"\\kapitola{{{cat}}}")
         lines += [f"\\input{{{folder}/{r.slug}}}" for r in rs]
+    if techniques:
+        folder = lang.tech.relative_to(ROOT).as_posix()
+        lines.append(f"\\kapitola{{{lang.t['techniques']}}}")
+        lines += [f"\\technikaid{{{r.slug}}}\\input{{{folder}/{r.slug}}}" for r in techniques]
     (BUILD / lang.list_file).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -260,14 +273,17 @@ def page(title: str, body: str, lang: Lang, other_url: str, in_recipe: bool = Fa
 """
 
 
-def other_page(lang: Lang, slug: str, other_slugs: set[str]) -> str:
+def other_page(lang: Lang, slug: str, other_slugs: set[str], folder: str) -> str:
     """Adresa téhož receptu v druhém jazyce, nebo jeho úvodní stránka (od kořene webu)."""
     prefix = "en/" if lang is CS else ""
-    return f"{prefix}recept/{slug}.html" if slug in other_slugs else f"{prefix}index.html"
+    return f"{prefix}{folder}/{slug}.html" if slug in other_slugs else f"{prefix}index.html"
 
 
-def recipe_page(r: Recipe, lang: Lang, other_slugs: set[str]) -> str:
+def recipe_page(r: Recipe, lang: Lang, other_slugs: set[str], techniques: dict[str, Recipe],
+                technique: bool = False) -> str:
+    """Stránka receptu, nebo technologického postupu (technique=True)."""
     t = lang.t
+    category = t["techniques"] if technique else r.category or t["other"]
     parts = [f"<h1>{tex_to_html(r.title)}</h1>", '<p class="meta">']
     if r.servings:
         m = re.match(r"(\D*?)(\d+(?:[.,]\d+)?)(.*)", r.servings)
@@ -282,9 +298,13 @@ def recipe_page(r: Recipe, lang: Lang, other_slugs: set[str]) -> str:
             parts.append(f"<span>{t['servings']}: {tex_to_html(r.servings)}</span>")
     if r.time:
         parts.append(f"<span>{t['time']}: {tex_to_html(r.time)}</span>")
-    parts.append(f'<span class="cat">{html.escape(r.category or t["other"])}</span></p>')
+    parts.append(f'<span class="cat">{html.escape(category)}</span></p>')
+    if r.intro:
+        parts.append(f'<p class="intro">{tex_to_html(r.intro)}</p>')
 
-    parts.append(f'<div class="cols"><section><h2>{t["ingredients"]}</h2><ul class="ingr">')
+    parts.append('<div class="cols">' if r.ingredients else '<div class="cols one">')
+    if r.ingredients:
+        parts.append(f'<section><h2>{t["ingredients"]}</h2><ul class="ingr">')
     for kind, amount, text in r.ingredients:
         if kind == "skupina":
             parts.append(f'<li class="grp">{tex_to_html(text)}</li>')
@@ -292,29 +312,36 @@ def recipe_page(r: Recipe, lang: Lang, other_slugs: set[str]) -> str:
             a = tex_to_html(amount)
             amt = f'<b class="amt">{a}</b> ' if a else ""
             parts.append(f'<li>{amt}<span class="co">{tex_to_html(text)}</span></li>')
-    parts.append(f'</ul></section><section><h2>{t["steps"]}</h2><ol class="steps">')
+    if r.ingredients:
+        parts.append("</ul></section>")
+    parts.append(f'<section><h2>{t["steps"]}</h2><ol class="steps">')
     parts += [f"<li>{tex_to_html(s)}</li>" for s in r.steps]
     parts.append("</ol>")
     if r.note:
         parts.append(f'<aside class="note"><b>{t["note"]}:</b> {tex_to_html(r.note)}</aside>')
+    links = [techniques[s] for s in r.links if s in techniques]
+    if links:
+        parts.append(f'<p class="see"><b>{t["see"]}:</b> ' + " · ".join(
+            f'<a href="../postup/{x.slug}.html">{tex_to_html(x.title)}</a>' for x in links) + "</p>")
     parts.append('</section></div><footer class="rfoot">')
     if r.source:
         parts.append(f'<span>{t["source"]}: <a href="{html.escape(r.source)}">{html.escape(r.source)}</a></span>')
-    folder = lang.src.relative_to(ROOT).as_posix()
+    folder = (lang.tech if technique else lang.src).relative_to(ROOT).as_posix()
     parts.append(f'<a href="https://github.com/{REPO}/edit/{BRANCH}/{folder}/{r.file}">{t["edit"]}</a>')
     parts.append("</footer>")
     root = "../../" if lang.out else "../"
     parts.append("".join(f'<script src="{root}{asset(n)}"></script>' for n in lang.scripts))
-    return page(f"{r.title} – {t['title']}", "\n".join(parts), lang,
-                other_page(lang, r.slug, other_slugs), in_recipe=True)
+    return page(f"{r.title} – {t['title']}", "\n".join(parts).replace("@ROOT@", root), lang,
+                other_page(lang, r.slug, other_slugs, "postup" if technique else "recept"), in_recipe=True)
 
 
-def index_page(groups, lang: Lang) -> str:
+def index_page(groups, techniques: list[Recipe], lang: Lang) -> str:
     t = lang.t
     total = sum(len(rs) for _, rs in groups)
     parts = [
         f"<h1>{t['title']}</h1>",
-        f'<p class="meta">{total} {t["count"]} · <a href="{lang.pdf}">{t["download"]}</a></p>',
+        f'<p class="meta">{total} {t["count"]} · <a href="{lang.pdf}">{t["download"]}</a>'
+        + (f' · <a href="#techniky">{t["techniques"]}</a>' if techniques else "") + "</p>",
         f'<input id="hledat" type="search" placeholder="{t["search"]}" autofocus>',
     ]
     for cat, rs in groups:
@@ -326,6 +353,13 @@ def index_page(groups, lang: Lang) -> str:
             extra = " · ".join(x for x in [r.time, serv] if x)
             parts.append(f'<li data-q="{html.escape(words)}"><a href="recept/{r.slug}.html">'
                          f'{tex_to_html(r.title)}</a> <small>{tex_to_html(extra)}</small></li>')
+        parts.append("</ul></section>")
+    if techniques:
+        parts.append(f'<section class="catgrp" id="techniky"><h2>{t["techniques"]}</h2><ul class="list">')
+        for r in techniques:
+            words = f"{r.title} {t['techniques']} {tex_to_html(r.intro)}".lower()
+            parts.append(f'<li data-q="{html.escape(words)}"><a href="postup/{r.slug}.html">'
+                         f'{tex_to_html(r.title)}</a> <small>{tex_to_html(r.time)}</small></li>')
         parts.append("</ul></section>")
     parts.append("""<script>
 const q = document.getElementById('hledat');
@@ -341,12 +375,13 @@ q.addEventListener('input', () => {
     return page(t["title"], "\n".join(parts), lang, "en/index.html" if lang is CS else "index.html")
 
 
-def load(lang: Lang) -> list[Recipe]:
-    return [parse_recipe(p) for p in sorted(lang.src.glob("*.tex")) if not p.name.startswith("_")]
+def load(folder: Path) -> list[Recipe]:
+    return [parse_recipe(p) for p in sorted(folder.glob("*.tex")) if not p.name.startswith("_")]
 
 
 def main() -> None:
-    recipes = {lang.code: load(lang) for lang in (CS, EN)}
+    recipes = {lang.code: load(lang.src) for lang in (CS, EN)}
+    techs = {lang.code: sorted(load(lang.tech), key=lambda r: sort_key(r.title)) for lang in (CS, EN)}
     slugs = {code: {r.slug for r in rs} for code, rs in recipes.items()}
 
     if SITE.exists():
@@ -354,20 +389,32 @@ def main() -> None:
     SITE.mkdir()
     for f in WEB.iterdir():
         shutil.copy(f, SITE / f.name)
+    (SITE / "obrazky").mkdir()
+    for f in IMAGES.glob("*.svg"):
+        shutil.copy(f, SITE / "obrazky" / f.name)
 
     for lang, other in ((CS, EN), (EN, CS)):
         rs = recipes[lang.code]
         groups = grouped(rs, lang)
-        write_latex_list(groups, lang)
+        tech = {r.slug: r for r in techs[lang.code]}
+        for r in rs:
+            for s in r.links:
+                if s not in tech:
+                    raise SystemExit(f"{r.file}: neznámý postup \\viz{{{s}}}")
+        write_latex_list(groups, techs[lang.code], lang)
         out = SITE / lang.out
         (out / "recept").mkdir(parents=True)
-        (out / "index.html").write_text(index_page(groups, lang), encoding="utf-8")
+        (out / "postup").mkdir()
+        (out / "index.html").write_text(index_page(groups, techs[lang.code], lang), encoding="utf-8")
         for r in rs:
             (out / "recept" / f"{r.slug}.html").write_text(
-                recipe_page(r, lang, slugs[other.code]), encoding="utf-8")
+                recipe_page(r, lang, slugs[other.code], tech), encoding="utf-8")
+        for r in tech.values():
+            (out / "postup" / f"{r.slug}.html").write_text(
+                recipe_page(r, lang, {x.slug for x in techs[other.code]}, tech, technique=True), encoding="utf-8")
         (out / "recepty.json").write_text(
             json.dumps([r.__dict__ for r in rs], ensure_ascii=False, indent=1), encoding="utf-8")
-        print(f"Hotovo ({lang.code}): {len(rs)} receptů → build/{lang.list_file}, {out.relative_to(ROOT)}/")
+        print(f"Hotovo ({lang.code}): {len(rs)} receptů, {len(tech)} postupů → build/{lang.list_file}, {out.relative_to(ROOT)}/")
 
     missing = sorted(slugs["cs"] - slugs["en"])
     if missing:

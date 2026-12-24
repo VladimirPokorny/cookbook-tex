@@ -39,6 +39,15 @@ Za minutu až dvě je recept na webu i v PDF.
 \end{recept}
 ```
 
+### Technologické postupy
+
+Návody jako kvásek nebo pletení vánočky jsou ve složce `techniky/` (anglicky `techniky/en/`).
+Soubor používá prostředí `technika`, úvod `\uvod{…}` a stejné `suroviny` a `postup` jako recepty.
+Obrázek do kroku vloží `\obrazek{název}{popisek}`. Z receptu na postup odkážeš příkazem
+`\viz{název-souboru}` před `\end{recept}`.
+
+Ilustrace kreslí `scripts/kresli.py` do složky `obrazky/` (SVG pro web, PDF pro LaTeX).
+
 ### Anglická verze
 
 Anglické recepty jsou ve složce `recepty/en/` a používají stejné příkazy. Když má anglický soubor
@@ -83,6 +92,7 @@ cp kucharka.pdf site/ && cp cookbook.pdf site/en/ && python3 -m http.server -d s
 | `kucharka.tex`, `cookbook.tex` | hlavní dokumenty českého a anglického PDF |
 | `kucharka.sty` | vzhled receptů v PDF |
 | `recepty/*.tex` | recepty (soubory začínající `_` se přeskakují) |
+| `techniky/*.tex`, `obrazky/` | technologické postupy a jejich ilustrace |
 | `scripts/build.py` | seřadí recepty pro LaTeX a vygeneruje web |
 | `web/` | styly a skripty webu |
 | `.github/workflows/kucharka.yml` | sestavení a nasazení na Pages |

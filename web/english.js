@@ -12,7 +12,7 @@
     wrapper: 'wrappers', prawn: 'prawns', 'chicken leg': 'chicken legs', chicken: 'chickens', duck: 'ducks',
     dumpling: 'dumplings', loaf: 'loaves', cake: 'cakes', tart: 'tarts', pizza: 'pizzas', strudel: 'strudels',
     tray: 'trays', bun: 'buns', tortilla: 'tortillas', avocado: 'avocados', orange: 'oranges',
-    skewer: 'skewers', fillet: 'fillets', stollen: 'stollen',
+    skewer: 'skewers', fillet: 'fillets', pie: 'pies', stollen: 'stollen',
   };
   const SINGULAR = {}, FORMS = [];
   for (const [s, p] of Object.entries(NOUNS)) { SINGULAR[s] = SINGULAR[p] = s; FORMS.push(s, p); }

@@ -38,6 +38,20 @@ m | plech, plechu, plechu, plech, plechu, plechem | plechy, plechů, plechům, p
 m | kus, kusu, kusu, kus, kusu, kusem | kusy, kusů, kusům, kusy, kusech, kusy
 m | slepený kus, slepeného kusu, slepenému kusu, slepený kus, slepeném kusu, slepeným kusem | slepené kusy, slepených kusů, slepeným kusům, slepené kusy, slepených kusech, slepenými kusy
 f | velká vánočka, velké vánočky, velké vánočce, velkou vánočku, velké vánočce, velkou vánočkou | velké vánočky, velkých vánoček, velkým vánočkám, velké vánočky, velkých vánočkách, velkými vánočkami
+f | porce, porce, porci, porci, porci, porcí | porce, porcí, porcím, porce, porcích, porcemi
+f | kyselá okurka, kyselé okurky, kyselé okurce, kyselou okurku, kyselé okurce, kyselou okurkou | kyselé okurky, kyselých okurek, kyselým okurkám, kyselé okurky, kyselých okurkách, kyselými okurkami
+f | salátová okurka, salátové okurky, salátové okurce, salátovou okurku, salátové okurce, salátovou okurkou | salátové okurky, salátových okurek, salátovým okurkám, salátové okurky, salátových okurkách, salátovými okurkami
+m | rohlík, rohlíku, rohlíku, rohlík, rohlíku, rohlíkem | rohlíky, rohlíků, rohlíkům, rohlíky, rohlících, rohlíky
+f | houska, housky, housce, housku, housce, houskou | housky, housek, houskám, housky, houskách, houskami
+m | krajíc, krajíce, krajíci, krajíc, krajíci, krajícem | krajíce, krajíců, krajícům, krajíce, krajících, krajíci
+m | kulatý piškot, kulatého piškotu, kulatému piškotu, kulatý piškot, kulatém piškotu, kulatým piškotem | kulaté piškoty, kulatých piškotů, kulatým piškotům, kulaté piškoty, kulatých piškotech, kulatými piškoty
+m | svazek, svazku, svazku, svazek, svazku, svazkem | svazky, svazků, svazkům, svazky, svazcích, svazky
+m | hřebíček, hřebíčku, hřebíčku, hřebíček, hřebíčku, hřebíčkem | hřebíčky, hřebíčků, hřebíčkům, hřebíčky, hřebíčcích, hřebíčky
+n | kuřecí stehno, kuřecího stehna, kuřecímu stehnu, kuřecí stehno, kuřecím stehnu, kuřecím stehnem | kuřecí stehna, kuřecích stehen, kuřecím stehnům, kuřecí stehna, kuřecích stehnech, kuřecími stehny
+f | švestka, švestky, švestce, švestku, švestce, švestkou | švestky, švestek, švestkám, švestky, švestkách, švestkami
+m | knedlík, knedlíku, knedlíku, knedlík, knedlíku, knedlíkem | knedlíky, knedlíků, knedlíkům, knedlíky, knedlících, knedlíky
+m | závin, závinu, závinu, závin, závinu, závinem | záviny, závinů, závinům, záviny, závinech, záviny
+f | bábovka, bábovky, bábovce, bábovku, bábovce, bábovkou | bábovky, bábovek, bábovkám, bábovky, bábovkách, bábovkami
 `.trim().split('\n').map(l => {
     const [rod, sg, pl] = l.split('|').map(x => x.trim());
     return { rod, sg: sg.split(/,\s*/), pl: pl.split(/,\s*/) };

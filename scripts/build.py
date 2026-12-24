@@ -3,6 +3,7 @@
 
 Vytvoří:
   build/seznam.tex, build/seznam-en.tex – seznamy receptů pro LaTeX podle kategorií
+  build/obsah.tex, build/obsah-en.tex   – proklikávací obsah PDF podle kategorií a podle abecedy
   site/, site/en/                       – statický web pro GitHub Pages
 
 Použití:  python3 scripts/build.py
@@ -299,18 +300,80 @@ def grouped(recipes: list[Recipe], lang: Lang) -> list[tuple[str, list[Recipe]]]
 
 
 # ------------------------------------------------------------------ výstupy
+def contents_item(kind: str, r: Recipe) -> str:
+    """Položka obsahu v PDF; kind je předpona návěští (recept, technika)."""
+    return f"\\polozka{{{kind}:{r.slug}}}{{{r.title}}}"
+
+
+def category_page(kind: str, rs: list[Recipe]) -> list[str]:
+    """Seznam receptů na úvodní straně kategorie."""
+    return ["\\begin{sloupce}[\\normalsize]", *(contents_item(kind, r) for r in rs), "\\end{sloupce}"]
+
+
 def write_latex_list(groups, techniques: list[Recipe], lang: Lang) -> None:
     BUILD.mkdir(exist_ok=True)
     folder = lang.src.relative_to(ROOT).as_posix()
     lines = ["% Vygenerováno skriptem scripts/build.py — neupravujte ručně."]
-    for cat, rs in groups:
-        lines.append(f"\\kapitola{{{cat}}}")
-        lines += [f"\\receptid{{{r.slug}}}\\input{{{folder}/{r.slug}}}" for r in rs]
+    every = sorted((r for _, rs in groups for r in rs), key=lambda r: sort_key(r.title))
+
+    def back(slug: str, technique: bool) -> str:
+        """Zpětné odkazy: kde se příloha nebo postup hodí (stejně jako dole na webu)."""
+        users = [r.slug for r in every if slug in (r.links if technique else r.sides)]
+        return f"\\{'pouzitiv' if technique else 'hodisek'}{{{','.join(users)}}}" if users else ""
+
+    for i, (cat, rs) in enumerate(groups):
+        lines += [f"\\kapitola{{{i}}}{{{cat}}}", *category_page("recept", rs)]
+        lines += [f"\\receptid{{{r.slug}}}\\input{{{folder}/{r.slug}}}{back(r.slug, False)}" for r in rs]
     if techniques:
         folder = lang.tech.relative_to(ROOT).as_posix()
-        lines.append(f"\\kapitola{{{lang.t['techniques']}}}")
-        lines += [f"\\technikaid{{{r.slug}}}\\input{{{folder}/{r.slug}}}" for r in techniques]
+        lines += [f"\\kapitola{{{len(groups)}}}{{{lang.t['techniques']}}}", *category_page("technika", techniques)]
+        lines += [f"\\technikaid{{{r.slug}}}\\input{{{folder}/{r.slug}}}{back(r.slug, True)}" for r in techniques]
     (BUILD / lang.list_file).write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+ALPHABET = {"cs": ["A", "B", "C", "Č", "D", "E", "F", "G", "H", "Ch", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "Ř",
+                   "S", "Š", "T", "U", "V", "W", "X", "Y", "Z", "Ž"],
+            "en": list("ABCDEFGHIJKLMNOPQRSTUVWXYZ")}
+
+
+def letter(title: str, lang: Lang) -> str:
+    """Písmeno rejstříku: v češtině mají Č, Ch, Ř, Š a Ž vlastní oddíl, Ú patří pod U."""
+    known = ALPHABET[lang.code]
+    if title[:2].capitalize() in known:
+        return title[:2].capitalize()
+    first = title[0].upper()
+    return first if first in known else unicodedata.normalize("NFD", first)[0]
+
+
+def write_latex_contents(groups, techniques: list[Recipe], lang: Lang) -> None:
+    """Obsah PDF: řádek kategorií a recepty podle nich, pak řádek písmen a abecední rejstřík."""
+    sections = [(cat, [("recept", r) for r in rs]) for cat, rs in groups]
+    if techniques:
+        sections.append((lang.t["techniques"], [("technika", r) for r in techniques]))
+
+    lines = ["% Vygenerováno skriptem scripts/build.py — neupravujte ručně.", "\\obsahkategorie",
+             "\\begin{rozcestnik}"]
+    lines += [f"\\skok{{obsah:{i}}}{{{cat}}}" for i, (cat, _) in enumerate(sections)]
+    lines += ["\\end{rozcestnik}", "\\begin{sloupce}"]
+    for i, (cat, items) in enumerate(sections):
+        lines.append(f"\\oddil{{{i}}}{{{cat}}}")
+        lines += [contents_item(*x) for x in items]
+    lines += ["\\end{sloupce}", "\\obsahabeceda", "\\begin{rozcestnik}[.15em]"]
+
+    order = ALPHABET[lang.code]
+    letters: dict[str, list] = {}
+    for x in sorted((x for _, items in sections for x in items), key=lambda x: sort_key(x[1].title)):
+        letters.setdefault(letter(x[1].title, lang), []).append(x)
+    used = [c for c in order if c in letters]
+    if len(used) != len(letters):
+        raise SystemExit(f"Rejstřík: neznámé počáteční písmeno {sorted(set(letters) - set(used))}")
+    lines += [f"\\skok{{pismeno:{order.index(c)}}}{{{c}}}" for c in used]
+    lines += ["\\end{rozcestnik}", "\\begin{sloupce}"]
+    for c in used:
+        lines.append(f"\\pismeno{{{order.index(c)}}}{{{c}}}")
+        lines += [contents_item(*x) for x in letters[c]]
+    lines.append("\\end{sloupce}")
+    (BUILD / lang.list_file.replace("seznam", "obsah")).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def asset(name: str) -> str:
@@ -530,6 +593,7 @@ def main() -> None:
                     raise SystemExit(f"{r.file}: neznámá příloha \\priloha{{{s}}}")
         by_slug = {r.slug: r for r in rs}
         write_latex_list(groups, techs[lang.code], lang)
+        write_latex_contents(groups, techs[lang.code], lang)
         out = SITE / lang.out
         (out / "recept").mkdir(parents=True)
         (out / "postup").mkdir()

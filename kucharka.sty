@@ -15,21 +15,28 @@
   \newcommand{\txtPorce}{Serves/makes}\newcommand{\txtCas}{Time}
   \newcommand{\txtSuroviny}{Ingredients}\newcommand{\txtPostup}{Method}
   \newcommand{\txtViz}{Technique}\newcommand{\txtPriloha}{Serve with}\newcommand{\txtStr}{p.}
+  \newcommand{\txtHodise}{Goes with}\newcommand{\txtPouziti}{Used in}
+  \newcommand{\txtObsah}{Contents}\newcommand{\txtNaObsah}{contents}
+  \newcommand{\txtAbeceda}{A to Z}\newcommand{\txtNaAbecedu}{A to Z}\newcommand{\txtNaKategorie}{by category}
   \newcommand{\txtPoznamka}{Note}\newcommand{\txtZdroj}{Source}
 \else
   \babelprovide[import,main]{czech}
   \newcommand{\txtPorce}{Porce}\newcommand{\txtCas}{Čas}
   \newcommand{\txtSuroviny}{Suroviny}\newcommand{\txtPostup}{Postup}
   \newcommand{\txtViz}{Postup}\newcommand{\txtPriloha}{Příloha}\newcommand{\txtStr}{str.}
+  \newcommand{\txtHodise}{Hodí se k}\newcommand{\txtPouziti}{Použiješ v receptech}
+  \newcommand{\txtObsah}{Obsah}\newcommand{\txtNaObsah}{obsah}
+  \newcommand{\txtAbeceda}{Podle abecedy}\newcommand{\txtNaAbecedu}{podle abecedy}\newcommand{\txtNaKategorie}{podle kategorií}
   \newcommand{\txtPoznamka}{Poznámka}\newcommand{\txtZdroj}{Zdroj}
 \fi
-\RequirePackage[a4paper,hmargin=2.2cm,top=2cm,bottom=2.2cm]{geometry}
+\RequirePackage[a4paper,hmargin=2.2cm,top=2cm,bottom=2.2cm,headheight=14pt,headsep=12pt]{geometry}
 \RequirePackage{xcolor}
 \RequirePackage{enumitem}
 \RequirePackage{multicol}
 \RequirePackage{titlesec}
 \RequirePackage{needspace}
 \RequirePackage{graphicx}
+\RequirePackage{fancyhdr}
 \graphicspath{{obrazky/}}
 \RequirePackage[hidelinks]{hyperref}
 
@@ -43,13 +50,39 @@
 \setlength{\emergencystretch}{2em}
 \setlength{\parskip}{0.4em}
 
-% Kategorie = kapitola (bez čísel); první recept začíná hned pod nadpisem
+% Kategorie = kapitola (bez čísel) na vlastní straně se seznamem receptů; každý recept začíná na nové straně
 \setcounter{secnumdepth}{-1}
-\newif\ifrecept@novastrana
-\newcommand{\kapitola}[1]{\chapter{#1}\global\recept@novastranafalse}
+% \kapitola{číslo}{název}; číslo spojuje kategorii s jejím oddílem v obsahu
+\newcommand{\kapitola}[2]{\clearpage\gdef\recept@zahlavi{\skok{obsah}{\sipka\txtNaObsah}}%
+  \chapter{#2}\label{kategorie:#1}%
+  \gdef\recept@pristi{\gdef\recept@zahlavi{\hyperref[kategorie:#1]{\sipka#2}}}}
+\def\recept@pristi{}
 \titleformat{\chapter}[display]
   {\normalfont\huge\bfseries\color{akcent}}{}{0pt}{}
 \titlespacing*{\chapter}{0pt}{-30pt}{1.5em}
+
+% --- odkazy: šipka znamená, že se dá kliknout ---
+\newcommand{\sipka}{$\rightarrow$\,}
+\newcommand{\cil}[1]{\raisebox{1.2\baselineskip}[0pt][0pt]{\hypertarget{#1}{}}}
+\newcommand{\skok}[2]{\hyperlink{#1}{\mbox{#2}}}
+% v pravém horním rohu každé stránky receptu odkaz na jeho kategorii
+\def\recept@zahlavi{}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}%
+  \fancyhead[R]{\small\color{seda}\recept@zahlavi}\fancyfoot[C]{\thepage}}
+\pagestyle{plain}
+
+% --- obsah (vygenerovaný build/obsah*.tex) ---
+\newcommand{\recept@obsah}[4]{\clearpage\phantomsection\pdfbookmark[0]{#2}{zalozka:#1}\cil{#1}%
+  {\huge\bfseries\color{akcent}#2}\hfill{\large\color{seda}\skok{#3}{\sipka#4}}\par}
+\newcommand{\obsahkategorie}{\recept@obsah{obsah}{\txtObsah}{abeceda}{\txtNaAbecedu}}
+\newcommand{\obsahabeceda}{\recept@obsah{abeceda}{\txtAbeceda}{obsah}{\txtNaKategorie}}
+\newenvironment{rozcestnik}[1][.9em]{\par\medskip\begingroup\centering\large\color{akcent}%
+  \let\recept@skok\skok\renewcommand{\skok}[2]{\recept@skok{##1}{##2}\hspace{#1 plus .4em} }}{\par\endgroup}
+\newenvironment{sloupce}[1][\small]{\setlength{\columnsep}{2.2em}\begin{multicols}{2}#1\setlength{\parskip}{1pt}\raggedcolumns}{\end{multicols}}
+\newcommand{\recept@oddil}[2]{\par\addvspace{.55em}\needspace{3\baselineskip}\cil{#1}{\large\bfseries\color{akcent}#2}\par\nopagebreak}
+\newcommand{\oddil}[2]{\recept@oddil{obsah:#1}{\hyperref[kategorie:#1]{#2}}}
+\newcommand{\pismeno}[2]{\recept@oddil{pismeno:#1}{#2}}
+\newcommand{\polozka}[2]{\interlinepenalty10000\hangindent=1em\rightskip=0pt plus 3em\hyperref[#1]{#2}\nobreak{\color{seda}\nobreak\dotfill}\nobreak\makebox[1.8em][r]{\pageref{#1}}\par}
 
 % --- metadata receptu (zobrazí se pod názvem) ---
 \def\recept@porce{}
@@ -68,12 +101,12 @@
 \def\recept@id{}
 \newcommand{\receptid}[1]{\gdef\recept@id{#1}}
 \newenvironment{recept}[1]{%
-  \ifrecept@novastrana\clearpage\fi
-  \global\recept@novastranatrue
+  \clearpage\recept@pristi
   \def\recept@porce{}\def\recept@cas{}%
   \phantomsection
   \addcontentsline{toc}{section}{#1}%
-  {\LARGE\bfseries\color{akcent}#1\par}%
+  {\LARGE\bfseries\color{akcent}\hyperlink{obsah}{#1}%
+   \normalfont\normalsize\color{seda}\quad\skok{obsah}{\sipka\txtNaObsah}\par}%
   \vspace{0.3em}%
   \def\recept@nazev{#1}%
   \def\@currentlabelname{#1}%
@@ -86,7 +119,7 @@
 \newcommand{\recept@info}{%
   {\color{seda}%
    \ifx\recept@porce\empty\else \txtPorce: \recept@porce\fi
-   \ifx\recept@cas\empty\else\quad \txtCas: \recept@cas\fi}%
+   \ifx\recept@cas\empty\else\ifx\recept@porce\empty\else\quad\fi \txtCas: \recept@cas\fi}%
   \par\vspace{0.8em}}
 
 \newenvironment{suroviny}{%
@@ -120,8 +153,13 @@
   \end{recept}%
 }
 \newcommand{\uvod}[1]{\recept@info #1\par\vspace{0.6em}\let\recept@info\relax}
-\newcommand{\recept@odkaz}[2]{\par{\small\color{seda}#1:
-  \hyperref[#2]{\nameref*{#2}} (\txtStr~\pageref{#2})}\par}
+\newcommand{\recept@cislo}[1]{\hyperref[#1]{\color{akcent}\sipka\nameref*{#1}} (\txtStr~\pageref{#1})}
+\newcommand{\recept@odkaz}[2]{\par{\small\color{seda}#1: \recept@cislo{#2}}\par}
+% zpětné odkazy z přílohy nebo postupu na recepty; vypisuje je vygenerovaný seznam
+\newcommand{\recept@zpet}[2]{\par\smallskip{\small\color{seda}\raggedright#1:
+  \def\recept@carka{}\@for\recept@s:=#2\do{\recept@carka\recept@cislo{recept:\recept@s}\def\recept@carka{, }}\par}}
+\newcommand{\hodisek}[1]{\recept@zpet{\txtHodise}{#1}}
+\newcommand{\pouzitiv}[1]{\recept@zpet{\txtPouziti}{#1}}
 \newcommand{\viz}[1]{\recept@odkaz{\txtViz}{technika:#1}}
 \newcommand{\priloha}[1]{\recept@odkaz{\txtPriloha}{recept:#1}}
 \newcommand{\obrazek}[2]{\par\nopagebreak\smallskip

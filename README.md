@@ -3,7 +3,7 @@
 Rodinná kuchařka v LaTeXu. Web: https://vladimirpokorny.github.io/cookbook-tex/ Každý recept je samostatný soubor ve složce `recepty/`.
 Při každém pushi na `master` GitHub Action sestaví:
 
-- **PDF** celé kuchařky (recepty seřazené podle kategorií, s obsahem),
+- **PDF** celé kuchařky (každý recept na vlastní straně, obsah podle kategorií i podle abecedy; šipky → jsou odkazy),
 - **web na GitHub Pages** s vyhledáváním, přepočtem porcí a tlačítkem „Přidat recept“.
 
 ## Přidání receptu

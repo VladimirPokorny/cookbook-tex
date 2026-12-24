@@ -45,7 +45,7 @@ class Lang:
 CS = Lang(
     "cs", RECIPES, "", "seznam.tex", "kucharka.pdf",
     ("slovnik.js", "sklonovani.js", "porce.js"),
-    ("Polévky", "Hlavní jídla", "Italská kuchyně", "Vietnamská kuchyně", "Přílohy",
+    ("Snídaně a pomazánky", "Občerstvení", "Polévky", "Hlavní jídla", "Italská kuchyně", "Vietnamská kuchyně", "Přílohy",
      "Saláty", "Moučníky", "Cukroví", "Pečivo", "Nápoje"),
     dict(title="Kuchařka", add="+ Přidat recept", new="novy-recept.tex", servings="Porce", time="Čas",
          ingredients="Suroviny", steps="Postup", note="Poznámka", source="Zdroj",
@@ -55,7 +55,7 @@ CS = Lang(
 EN = Lang(
     "en", RECIPES / "en", "en", "seznam-en.tex", "cookbook.pdf",
     ("english.js", "porce.js"),
-    ("Soups", "Main Courses", "Italian Cuisine", "Vietnamese Cuisine", "Side Dishes",
+    ("Breakfasts and Spreads", "Party Food", "Soups", "Main Courses", "Italian Cuisine", "Vietnamese Cuisine", "Side Dishes",
      "Salads", "Desserts", "Christmas Biscuits", "Breads and Yeast Bakes", "Drinks"),
     dict(title="Cookbook", add="+ Add recipe", new="new-recipe.tex", servings="Serves", time="Time",
          ingredients="Ingredients", steps="Method", note="Note", source="Source",

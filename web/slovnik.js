@@ -77,6 +77,13 @@ f | kreveta, krevety, krevetě, krevetu, krevetě, krevetou | krevety, krevet, k
 f | oloupaná kreveta, oloupané krevety, oloupané krevetě, oloupanou krevetu, oloupané krevetě, oloupanou krevetou | oloupané krevety, oloupaných krevet, oloupaným krevetám, oloupané krevety, oloupaných krevetách, oloupanými krevetami
 f | bagetka, bagetky, bagetce, bagetku, bagetce, bagetkou | bagetky, bagetek, bagetkám, bagetky, bagetkách, bagetkami
 f | nakrájená jarní cibulka, nakrájené jarní cibulky, nakrájené jarní cibulce, nakrájenou jarní cibulku, nakrájené jarní cibulce, nakrájenou jarní cibulkou | nakrájené jarní cibulky, nakrájených jarních cibulek, nakrájeným jarním cibulkám, nakrájené jarní cibulky, nakrájených jarních cibulkách, nakrájenými jarními cibulkami
+f | bageta, bagety, bagetě, bagetu, bagetě, bagetou | bagety, baget, bagetám, bagety, bagetách, bagetami
+f | štola, štoly, štole, štolu, štole, štolou | štoly, štol, štolám, štoly, štolách, štolami
+f | tortilla, tortilly, tortille, tortillu, tortille, tortillou | tortilly, tortill, tortillám, tortilly, tortillách, tortillami
+n | avokádo, avokáda, avokádu, avokádo, avokádu, avokádem | avokáda, avokád, avokádům, avokáda, avokádech, avokády
+f | špejle, špejle, špejli, špejli, špejli, špejlí | špejle, špejlí, špejlím, špejle, špejlích, špejlemi
+m | filet, filetu, filetu, filet, filetu, filetem | filety, filetů, filetům, filety, filetech, filety
+m | pomeranč, pomeranče, pomeranči, pomeranč, pomeranči, pomerančem | pomeranče, pomerančů, pomerančům, pomeranče, pomerančích, pomeranči
 `.trim().split('\n').map(l => {
     const [rod, sg, pl] = l.split('|').map(x => x.trim());
     return { rod, sg: sg.split(/,\s*/), pl: pl.split(/,\s*/) };

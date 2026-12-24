@@ -64,6 +64,19 @@ m | koláč, koláče, koláči, koláč, koláči, koláčem | koláče, kolá�
 m | bochník, bochníku, bochníku, bochník, bochníku, bochníkem | bochníky, bochníků, bochníkům, bochníky, bochnících, bochníky
 m | medovník, medovníku, medovníku, medovník, medovníku, medovníkem | medovníky, medovníků, medovníkům, medovníky, medovnících, medovníky
 n | rozšlehané vejce, rozšlehaného vejce, rozšlehanému vejci, rozšlehané vejce, rozšlehaném vejci, rozšlehaným vejcem | rozšlehaná vejce, rozšlehaných vajec, rozšlehaným vejcím, rozšlehaná vejce, rozšlehaných vejcích, rozšlehanými vejci
+f | cuketa, cukety, cuketě, cuketu, cuketě, cuketou | cukety, cuket, cuketám, cukety, cuketách, cuketami
+m | lilek, lilku, lilku, lilek, lilku, lilkem | lilky, lilků, lilkům, lilky, lilcích, lilky
+m | vanilkový lusk, vanilkového lusku, vanilkovému lusku, vanilkový lusk, vanilkovém lusku, vanilkovým luskem | vanilkové lusky, vanilkových lusků, vanilkovým luskům, vanilkové lusky, vanilkových luscích, vanilkovými lusky
+f | hvězdička, hvězdičky, hvězdičce, hvězdičku, hvězdičce, hvězdičkou | hvězdičky, hvězdiček, hvězdičkám, hvězdičky, hvězdičkách, hvězdičkami
+m | svitek, svitku, svitku, svitek, svitku, svitkem | svitky, svitků, svitkům, svitky, svitcích, svitky
+f | šalotka, šalotky, šalotce, šalotku, šalotce, šalotkou | šalotky, šalotek, šalotkám, šalotky, šalotkách, šalotkami
+f | chilli paprička, chilli papričky, chilli papričce, chilli papričku, chilli papričce, chilli papričkou | chilli papričky, chilli papriček, chilli papričkám, chilli papričky, chilli papričkách, chilli papričkami
+m | stonek, stonku, stonku, stonek, stonku, stonkem | stonky, stonků, stonkům, stonky, stoncích, stonky
+m | rýžový papír, rýžového papíru, rýžovému papíru, rýžový papír, rýžovém papíru, rýžovým papírem | rýžové papíry, rýžových papírů, rýžovým papírům, rýžové papíry, rýžových papírech, rýžovými papíry
+f | kreveta, krevety, krevetě, krevetu, krevetě, krevetou | krevety, krevet, krevetám, krevety, krevetách, krevetami
+f | oloupaná kreveta, oloupané krevety, oloupané krevetě, oloupanou krevetu, oloupané krevetě, oloupanou krevetou | oloupané krevety, oloupaných krevet, oloupaným krevetám, oloupané krevety, oloupaných krevetách, oloupanými krevetami
+f | bagetka, bagetky, bagetce, bagetku, bagetce, bagetkou | bagetky, bagetek, bagetkám, bagetky, bagetkách, bagetkami
+f | nakrájená jarní cibulka, nakrájené jarní cibulky, nakrájené jarní cibulce, nakrájenou jarní cibulku, nakrájené jarní cibulce, nakrájenou jarní cibulkou | nakrájené jarní cibulky, nakrájených jarních cibulek, nakrájeným jarním cibulkám, nakrájené jarní cibulky, nakrájených jarních cibulkách, nakrájenými jarními cibulkami
 `.trim().split('\n').map(l => {
     const [rod, sg, pl] = l.split('|').map(x => x.trim());
     return { rod, sg: sg.split(/,\s*/), pl: pl.split(/,\s*/) };

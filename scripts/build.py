@@ -32,7 +32,8 @@ TITLE = "Kuchařka"
 
 # Kategorie v tomto pořadí; ostatní následují abecedně.
 CATEGORY_ORDER = [
-    "Polévky", "Hlavní jídla", "Přílohy", "Saláty",
+    "Polévky", "Hlavní jídla", "Italská kuchyně", "Vietnamská kuchyně",
+    "Přílohy", "Saláty",
     "Moučníky", "Cukroví", "Pečivo", "Nápoje",
 ]
 

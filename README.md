@@ -18,7 +18,7 @@ Za minutu až dvě je recept na webu i v PDF.
 
 ```latex
 \begin{recept}{Bramborák}
-  \kategorie{Hlavní jídla}   % Polévky, Hlavní jídla, Přílohy, Saláty, Moučníky, Pečivo, Nápoje… (lze i vlastní)
+  \kategorie{Hlavní jídla}   % Polévky, Hlavní jídla, Italská kuchyně, Vietnamská kuchyně, Přílohy, Saláty, Moučníky, Pečivo, Nápoje… (lze i vlastní)
   \porce{4}
   \cas{40 minut}
 

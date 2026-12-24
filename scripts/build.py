@@ -47,25 +47,33 @@ class Lang:
 
 CS = Lang(
     "cs", RECIPES, TECHNIQUES, "", "seznam.tex", "kucharka.pdf",
-    ("slovnik.js", "sklonovani.js", "porce.js"),
+    ("slovnik.js", "sklonovani.js", "porce.js", "recept.js"),
     ("Úplné základy", "Snídaně a pomazánky", "Občerstvení", "Polévky", "Hlavní jídla", "Italská kuchyně", "Vietnamská kuchyně", "Přílohy",
      "Saláty", "Moučníky", "Cukroví", "Pečivo", "Nápoje"),
-    dict(title="Kuchařka", add="+ Přidat recept", new="novy-recept.tex", servings="Porce", time="Čas",
+    dict(title="Kuchařka", add="Přidat recept", new="novy-recept.tex", servings="Porce", time="Čas",
          ingredients="Suroviny", steps="Postup", note="Poznámka", source="Zdroj",
          edit="Upravit recept na GitHubu", count="receptů", download="Stáhnout celou kuchařku v PDF",
          search="Hledat recept nebo surovinu…", unit="porce", other="Ostatní", switch="English", techniques="Technologické postupy", see="Postupy",
-         sides="Přílohy", goes_with="Hodí se k", used_in="Použiješ v receptech"),
+         sides="Přílohy", goes_with="Hodí se k", used_in="Použiješ v receptech",
+         lead="{n} receptů, od vařených brambor po vánočku ze šesti pramenů.",
+         wait="+ čekání", quick="Do 30 minut", pick="Vyber za mě", less="Ubrat porce", more="Přidat porce",
+         wake="Nechat displej svítit", waking="Displej zůstane svítit",
+         empty="Takový recept tu zatím není. Zkus kratší slovo nebo jen jednu surovinu."),
 )
 EN = Lang(
     "en", RECIPES / "en", TECHNIQUES / "en", "en", "seznam-en.tex", "cookbook.pdf",
-    ("english.js", "porce.js"),
+    ("english.js", "porce.js", "recept.js"),
     ("The Basics", "Breakfasts and Spreads", "Party Food", "Soups", "Main Courses", "Italian Cuisine", "Vietnamese Cuisine", "Side Dishes",
      "Salads", "Desserts", "Christmas Biscuits", "Breads and Yeast Bakes", "Drinks"),
-    dict(title="Cookbook", add="+ Add recipe", new="new-recipe.tex", servings="Serves", time="Time",
+    dict(title="Cookbook", add="Add recipe", new="new-recipe.tex", servings="Serves", time="Time",
          ingredients="Ingredients", steps="Method", note="Note", source="Source",
          edit="Edit this recipe on GitHub", count="recipes", download="Download the whole cookbook as a PDF",
          search="Search for a recipe or ingredient…", unit="servings", other="Other", switch="Česky", techniques="Techniques", see="Techniques",
-         sides="Serve with", goes_with="Goes with", used_in="Used in"),
+         sides="Serve with", goes_with="Goes with", used_in="Used in",
+         lead="{n} recipes, from boiled potatoes to a six-strand Christmas loaf.",
+         wait="+ waiting", quick="Under 30 minutes", pick="Pick one for me", less="Fewer servings", more="More servings",
+         wake="Keep the screen on", waking="Screen stays on",
+         empty="There is no such recipe yet. Try a shorter word or just one ingredient."),
 )
 
 
@@ -318,6 +326,36 @@ def add_url(lang: Lang) -> str:
             f"?filename={lang.t['new']}&value={quote(tpl)}")
 
 
+POT = ('<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12h22v12a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="#fff" '
+       'stroke="currentColor" stroke-width="2.4"/><path d="M3 11.5h26M12 7.5h8M2 17h3M27 17h3" stroke="currentColor" '
+       'stroke-width="3.2" stroke-linecap="round"/></svg>')
+
+
+def towel(lang: Lang, category: str) -> str:
+    """Třída vzoru utěrky pro kategorii (vzory jsou ve web/style.css)."""
+    if category == lang.t["techniques"]:
+        return "uterka u13"
+    return f"uterka u{lang.categories.index(category) if category in lang.categories else 0}"
+
+
+def short_time(text: str) -> str:
+    """„1 hodina 15 minut + namáčení“ → „1 h 15 min +“ (v seznamu se + doplní slovem „čekání“)."""
+    s = re.sub(r"\s*\(.*?\)", "", text)
+    s = re.sub(r"\bhodin[ay]?\b", "h", re.sub(r"\bminut(?:es)?\b", "min", s))
+    s = s.split(",")[0] if not re.search(r"\d,\d", s) else s
+    return re.sub(r"\s*\+.*", " +", s)
+
+
+def minutes(text: str) -> int:
+    """Čas přípravy v minutách; recepty s namáčením nebo odležením se za rychlé nepočítají."""
+    s = short_time(text).replace(",", ".")
+    if "+" in s or not re.search(r"\d", s):
+        return 9999
+    h = re.search(r"([\d.]+) h", s)
+    m = re.search(r"(\d+) min", s)
+    return round(float(h[1]) * 60 if h else 0) + (int(m[1]) if m else 0) or 9999
+
+
 def page(title: str, body: str, lang: Lang, other_url: str, in_recipe: bool = False) -> str:
     home = "../" if in_recipe else ""                     # úvodní stránka v tomto jazyce
     root = home + ("../" if lang.out else "")             # kořen webu (styly, skripty)
@@ -329,15 +367,16 @@ def page(title: str, body: str, lang: Lang, other_url: str, in_recipe: bool = Fa
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <link rel="alternate" hreflang="{other.code}" href="{root}{other_url}">
+<link rel="icon" href="{root}ikona.svg" type="image/svg+xml">
+<meta name="theme-color" content="#1c479b">
+<link rel="preload" href="{root}pisma/bree-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{root}{asset('style.css')}">
 </head>
-<body>
-<header class="top"><a href="{home}index.html" class="brand">{lang.t['title']}</a>
+<body{'' if in_recipe else ' class="home"'}>
+<header class="top"><a href="{home}index.html" class="brand" aria-label="{lang.t['title']}">{POT}<span>{lang.t['title']}</span></a>
 <nav><a href="{root}{other_url}" lang="{other.code}" hreflang="{other.code}">{lang.t['switch']}</a>
-<a href="{home}{lang.pdf}">PDF</a><a href="{add_url(lang)}" class="btn">{lang.t['add']}</a></nav></header>
-<main>
+<a href="{home}{lang.pdf}">PDF</a><a href="{add_url(lang)}" >{lang.t['add']}</a></nav></header>
 {body}
-</main>
 </body>
 </html>
 """
@@ -354,21 +393,27 @@ def recipe_page(r: Recipe, lang: Lang, other_slugs: set[str], techniques: dict[s
     """Stránka receptu, nebo technologického postupu (technique=True)."""
     t = lang.t
     category = t["techniques"] if technique else r.category or t["other"]
-    parts = [f"<h1>{tex_to_html(r.title)}</h1>", '<p class="meta">']
+    anchor = "techniky" if technique else towel(lang, category).split()[-1]
+    parts = [f'<div class="pruh {towel(lang, category)}"></div><main class="recept">',
+             f'<a class="zpet" href="../index.html#{anchor}">{html.escape(category)}</a>',
+             f"<h1>{tex_to_html(r.title)}</h1>", '<div class="meta">']
     if r.servings:
         m = re.match(r"(\D*?)(\d+(?:[.,]\d+)?)(.*)", r.servings)
         if m:
             num = m.group(2).replace(",", ".")
             unit = tex_to_html(m.group(3).strip())
             label = t["servings"] if lang is CS or not unit else "Makes"
-            parts.append(f'<span>{label}: {tex_to_html(m.group(1))}<input id="porce" type="number" '
-                         f'min="0.5" step="any" value="{num}" data-base="{num}">'
-                         f' <span class="jedn">{unit}</span></span>')
+            step = 10 if float(num) >= 30 else 2 if float(num) >= 10 else 1
+            parts.append(f'<div class="porce"><label for="porce">{label} {tex_to_html(m.group(1)).strip()}</label> '
+                         f'<span class="pocet"><button type="button" data-krok="-{step}" aria-label="{t["less"]}">−</button>'
+                         f'<input id="porce" type="number" inputmode="decimal" min="0.5" step="any" value="{num}" data-base="{num}">'
+                         f'<button type="button" data-krok="{step}" aria-label="{t["more"]}">+</button></span>'
+                         f' <span class="jedn">{unit}</span></div>')
         else:
             parts.append(f"<span>{t['servings']}: {tex_to_html(r.servings)}</span>")
     if r.time:
-        parts.append(f"<span>{t['time']}: {tex_to_html(r.time)}</span>")
-    parts.append(f'<span class="cat">{html.escape(category)}</span></p>')
+        parts.append(f"<span>{t['time']} {tex_to_html(r.time)}</span>")
+    parts.append("</div>")
     folder = "postup" if technique else "recept"
 
     def chips(label: str, where: str, items: list[Recipe]) -> str:
@@ -383,14 +428,14 @@ def recipe_page(r: Recipe, lang: Lang, other_slugs: set[str], techniques: dict[s
 
     parts.append('<div class="cols">' if r.ingredients else '<div class="cols one">')
     if r.ingredients:
-        parts.append(f'<section><h2>{t["ingredients"]}</h2><ul class="ingr">')
+        parts.append(f'<section class="suroviny"><h2>{t["ingredients"]}</h2><ul class="ingr">')
     for kind, amount, text in r.ingredients:
         if kind == "skupina":
             parts.append(f'<li class="grp">{tex_to_html(text)}</li>')
         else:
             a = tex_to_html(amount)
             amt = f'<b class="amt">{a}</b> ' if a else ""
-            parts.append(f'<li>{amt}<span class="co">{tex_to_html(text)}</span></li>')
+            parts.append(f'<li><label><input type="checkbox"><span>{amt}<span class="co">{tex_to_html(text)}</span></span></label></li>')
     if r.ingredients:
         parts.append("</ul></section>")
     parts.append(f'<section><h2>{t["steps"]}</h2><ol class="steps">')
@@ -398,6 +443,9 @@ def recipe_page(r: Recipe, lang: Lang, other_slugs: set[str], techniques: dict[s
     parts.append("</ol>")
     if r.note:
         parts.append(f'<aside class="note"><b>{t["note"]}:</b> {tex_to_html(r.note)}</aside>')
+    if not technique:
+        parts.insert(parts.index("</div>") , f'<button type="button" class="tl displej" aria-pressed="false" hidden '
+                     f'data-vyp="{t["wake"]}" data-zap="{t["waking"]}">{t["wake"]}</button>')
     # dole: opačný směr, tedy kde se příloha nebo postup hodí
     back = [x for x in recipes.values() if r.slug in (x.links if technique else x.sides)]
     parts.append(chips(t["used_in"] if technique else t["goes_with"], "recept",
@@ -407,7 +455,7 @@ def recipe_page(r: Recipe, lang: Lang, other_slugs: set[str], techniques: dict[s
         parts.append(f'<span>{t["source"]}: <a href="{html.escape(r.source)}">{html.escape(r.source)}</a></span>')
     src = (lang.tech if technique else lang.src).relative_to(ROOT).as_posix()
     parts.append(f'<a href="https://github.com/{REPO}/edit/{BRANCH}/{src}/{r.file}">{t["edit"]}</a>')
-    parts.append("</footer>")
+    parts.append("</footer></main>")
     root = "../../" if lang.out else "../"
     parts.append("".join(f'<script src="{root}{asset(n)}"></script>' for n in lang.scripts))
     targets = {f"recept/{s}" for s in recipes} | {f"postup/{s}" for s in techniques}
@@ -422,40 +470,33 @@ def recipe_page(r: Recipe, lang: Lang, other_slugs: set[str], techniques: dict[s
 def index_page(groups, techniques: list[Recipe], lang: Lang) -> str:
     t = lang.t
     total = sum(len(rs) for _, rs in groups)
-    parts = [
-        f"<h1>{t['title']}</h1>",
-        f'<p class="meta">{total} {t["count"]} · <a href="{lang.pdf}">{t["download"]}</a>'
-        + (f' · <a href="#techniky">{t["techniques"]}</a>' if techniques else "") + "</p>",
-        f'<input id="hledat" type="search" placeholder="{t["search"]}" autofocus>',
-    ]
-    for cat, rs in groups:
-        parts.append(f'<section class="catgrp"><h2>{html.escape(cat)}</h2><ul class="list">')
-        for r in rs:
-            words = " ".join([r.title] + [x for _, _, x in r.ingredients]).lower()
-            words = re.sub(r"\\mnozstvi\{([^}]*)\}", r"\1", words)
-            serv = f"{r.servings} {t['unit']}" if r.servings.strip().isdigit() else r.servings
-            extra = " · ".join(x for x in [r.time, serv] if x)
-            parts.append(f'<li data-q="{html.escape(words)}"><a href="recept/{r.slug}.html">'
-                         f'{tex_to_html(r.title)}</a> <small>{tex_to_html(extra)}</small></li>')
-        parts.append("</ul></section>")
+    sections = [(cat, towel(lang, cat).split()[-1], "recept", rs) for cat, rs in groups]
     if techniques:
-        parts.append(f'<section class="catgrp" id="techniky"><h2>{t["techniques"]}</h2><ul class="list">')
-        for r in techniques:
-            words = f"{r.title} {t['techniques']} {tex_to_html(r.intro)}".lower()
-            parts.append(f'<li data-q="{html.escape(words)}"><a href="postup/{r.slug}.html">'
-                         f'{tex_to_html(r.title)}</a> <small>{tex_to_html(r.time)}</small></li>')
+        sections.append((t["techniques"], "techniky", "postup", techniques))
+
+    parts = [
+        '<main><div class="uvod">',
+        f"<h1>{t['title']}</h1>",
+        f'<p class="lead">{t["lead"].format(n=total)}</p>',
+        f'<div class="hledani"><input id="hledat" type="search" aria-label="{t["search"]}" placeholder="{t["search"]}">',
+        f'<button type="button" class="tl" id="rychle" aria-pressed="false">{t["quick"]}</button>',
+        f'<button type="button" class="tl" id="nahodne">{t["pick"]}</button></div></div>',
+        '<ul class="vesak">',
+    ]
+    for cat, anchor, _, rs in sections:
+        parts.append(f'<li><a href="#{anchor}"><span class="{towel(lang, cat)}"></span>{html.escape(cat)}'
+                     f"<small>{len(rs)}</small></a></li>")
+    parts.append(f'</ul><div class="seznamy"><p class="prazdno" hidden>{t["empty"]}</p>')
+    for cat, anchor, folder, rs in sections:
+        parts.append(f'<section class="catgrp" id="{anchor}"><h2><span class="{towel(lang, cat)}"></span>'
+                     f'{html.escape(cat)}</h2><ul class="list">')
+        for r in rs:
+            words = " ".join([r.title, cat, r.intro] + [x for _, _, x in r.ingredients]).lower()
+            words = re.sub(r"\\[A-Za-z]+\{([^}]*)\}", r"\1", words)
+            parts.append(f'<li data-q="{html.escape(words)}" data-m="{minutes(r.time)}"><a href="{folder}/{r.slug}.html">'
+                         f"<span>{tex_to_html(r.title)}</span> <small>{tex_to_html(short_time(r.time).replace('+', t['wait']))}</small></a></li>")
         parts.append("</ul></section>")
-    parts.append("""<script>
-const q = document.getElementById('hledat');
-const norm = s => s.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
-q.addEventListener('input', () => {
-  const t = norm(q.value.trim());
-  document.querySelectorAll('.list li').forEach(li =>
-    li.hidden = t && !norm(li.dataset.q).includes(t));
-  document.querySelectorAll('.catgrp').forEach(g =>
-    g.hidden = !g.querySelector('li:not([hidden])'));
-});
-</script>""")
+    parts.append(f'</div></main><script src="{"../" if lang.out else ""}{asset("uvod.js")}"></script>')
     return page(t["title"], "\n".join(parts), lang, "en/index.html" if lang is CS else "index.html")
 
 
@@ -471,8 +512,7 @@ def main() -> None:
     if SITE.exists():
         shutil.rmtree(SITE)
     SITE.mkdir()
-    for f in WEB.iterdir():
-        shutil.copy(f, SITE / f.name)
+    shutil.copytree(WEB, SITE, dirs_exist_ok=True)
     (SITE / "obrazky").mkdir()
     for f in IMAGES.glob("*.svg"):
         shutil.copy(f, SITE / "obrazky" / f.name)

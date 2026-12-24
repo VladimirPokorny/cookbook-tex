@@ -9,7 +9,7 @@
 
   // Suroviny: „2“ + „žloutky“ i „2 lžíce“ + „sádla“
   const suroviny = [...document.querySelectorAll('.amt')].map(amt => {
-    const co = amt.parentElement.querySelector('.co');
+    const co = amt.closest('li').querySelector('.co');
     return { amt, co, a: amt.textContent, t: co.firstChild?.nodeType === 3 ? co.firstChild.data : '' };
   });
   const vPostupu = [...document.querySelectorAll('.mn')];

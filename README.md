@@ -100,5 +100,5 @@ cp kucharka.pdf site/ && cp cookbook.pdf site/en/ && python3 -m http.server -d s
 | `recepty/*.tex` | recepty (soubory začínající `_` se přeskakují) |
 | `techniky/*.tex`, `obrazky/` | technologické postupy a jejich ilustrace |
 | `scripts/build.py` | seřadí recepty pro LaTeX a vygeneruje web |
-| `web/` | styly a skripty webu |
+| `web/` | vzhled a skripty webu; vzory utěrek pro kategorie jsou ve `web/style.css`, písma ve `web/pisma/` (licence OFL) |
 | `.github/workflows/kucharka.yml` | sestavení a nasazení na Pages |

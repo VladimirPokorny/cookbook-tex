@@ -46,6 +46,12 @@ Soubor používá prostředí `technika`, úvod `\uvod{…}` a stejné `suroviny
 Obrázek do kroku vloží `\obrazek{název}{popisek}`. Z receptu na postup odkážeš příkazem
 `\viz{název-souboru}` před `\end{recept}`.
 
+### Odkazy mezi recepty
+
+`\priloha{houskovy-knedlik}` před `\end{recept}` přidá odkaz na přílohu (na webu nahoře u receptu, v PDF
+s číslem stránky). U přílohy se pak samo ukáže, ke kterým jídlům se hodí. Názvy příloh a postupů v textu
+(třeba „houskový knedlík“ nebo „jíška“) web prolinkuje sám podle seznamu `AUTOLINKS` ve `scripts/build.py`.
+
 Ilustrace kreslí `scripts/kresli.py` do složky `obrazky/` (SVG pro web, PDF pro LaTeX).
 
 ### Anglická verze

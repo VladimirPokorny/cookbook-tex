@@ -14,16 +14,16 @@
   \babelprovide[import,main]{english}
   \newcommand{\txtPorce}{Serves/makes}\newcommand{\txtCas}{Time}
   \newcommand{\txtSuroviny}{Ingredients}\newcommand{\txtPostup}{Method}
-  \newcommand{\txtViz}{Technique}\newcommand{\txtStr}{p.}
+  \newcommand{\txtViz}{Technique}\newcommand{\txtPriloha}{Serve with}\newcommand{\txtStr}{p.}
   \newcommand{\txtPoznamka}{Note}\newcommand{\txtZdroj}{Source}
 \else
   \babelprovide[import,main]{czech}
   \newcommand{\txtPorce}{Porce}\newcommand{\txtCas}{Čas}
   \newcommand{\txtSuroviny}{Suroviny}\newcommand{\txtPostup}{Postup}
-  \newcommand{\txtViz}{Postup}\newcommand{\txtStr}{str.}
+  \newcommand{\txtViz}{Postup}\newcommand{\txtPriloha}{Příloha}\newcommand{\txtStr}{str.}
   \newcommand{\txtPoznamka}{Poznámka}\newcommand{\txtZdroj}{Zdroj}
 \fi
-\RequirePackage[a4paper,margin=2.2cm]{geometry}
+\RequirePackage[a4paper,hmargin=2.2cm,top=2cm,bottom=2.2cm]{geometry}
 \RequirePackage{xcolor}
 \RequirePackage{enumitem}
 \RequirePackage{multicol}
@@ -64,6 +64,9 @@
   {\itshape #1}\par}
 
 % --- recept ---
+% \receptid nastavuje vygenerovaný seznam, odkazuje se přes \priloha{název-souboru}
+\def\recept@id{}
+\newcommand{\receptid}[1]{\gdef\recept@id{#1}}
 \newenvironment{recept}[1]{%
   \ifrecept@novastrana\clearpage\fi
   \global\recept@novastranatrue
@@ -73,6 +76,8 @@
   {\LARGE\bfseries\color{akcent}#1\par}%
   \vspace{0.3em}%
   \def\recept@nazev{#1}%
+  \def\@currentlabelname{#1}%
+  \ifx\recept@id\@empty\else\label{recept:\recept@id}\fi
 }{%
   \par
 }
@@ -88,7 +93,7 @@
   \recept@info
   {\large\bfseries \txtSuroviny\par}\vspace{0.2em}%
   \begin{multicols}{2}%
-  \begin{itemize}[leftmargin=*,itemsep=1pt,label={\color{akcent}\textbullet}]%
+  \begin{itemize}[leftmargin=*,itemsep=2pt,parsep=0pt,label={\color{akcent}\textbullet}]%
 }{%
   \end{itemize}%
   \end{multicols}%
@@ -98,7 +103,7 @@
 
 \newenvironment{postup}{%
   \vspace{0.5em}{\large\bfseries \txtPostup\par}\vspace{0.2em}%
-  \begin{enumerate}[leftmargin=*,itemsep=4pt,
+  \begin{enumerate}[leftmargin=*,itemsep=2pt,
      label={\color{akcent}\bfseries\arabic*.}]%
 }{%
   \end{enumerate}%
@@ -107,7 +112,7 @@
 
 % --- technologické postupy ---
 % \technikaid nastavuje vygenerovaný seznam, odkazuje se přes \viz{název-souboru}
-\newcommand{\technikaid}[1]{\gdef\technika@id{#1}}
+\newcommand{\technikaid}[1]{\gdef\technika@id{#1}\gdef\recept@id{}}
 \newenvironment{technika}[1]{%
   \begin{recept}{#1}%
   \def\@currentlabelname{#1}\label{technika:\technika@id}%
@@ -115,8 +120,10 @@
   \end{recept}%
 }
 \newcommand{\uvod}[1]{\recept@info #1\par\vspace{0.6em}\let\recept@info\relax}
-\newcommand{\viz}[1]{\par\smallskip{\small\color{seda}\txtViz:
-  \hyperref[technika:#1]{\nameref*{technika:#1}} (\txtStr~\pageref{technika:#1})}\par}
+\newcommand{\recept@odkaz}[2]{\par{\small\color{seda}#1:
+  \hyperref[#2]{\nameref*{#2}} (\txtStr~\pageref{#2})}\par}
+\newcommand{\viz}[1]{\recept@odkaz{\txtViz}{technika:#1}}
+\newcommand{\priloha}[1]{\recept@odkaz{\txtPriloha}{recept:#1}}
 \newcommand{\obrazek}[2]{\par\nopagebreak\smallskip
   {\centering\includegraphics[width=0.52\linewidth]{#1}\\*
    {\small\itshape\color{seda}#2}\par}\smallskip}

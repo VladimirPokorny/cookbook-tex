@@ -68,4 +68,7 @@ h2 { font-family: system-ui, sans-serif; font-size: 1.1rem; margin: 1.5rem 0 .5r
 .steps figure { margin: .9rem 0 1.4rem; }
 .steps figure img { width: 100%; max-width: 520px; height: auto; display: block; background: #fff; border: 1px solid var(--linka); border-radius: 8px; padding: .5rem; }
 .steps figcaption { font: italic .9rem system-ui, sans-serif; color: var(--seda); margin-top: .4rem; }
-.see { font-family: system-ui, sans-serif; font-size: .95rem; margin-top: 1.5rem; }
+.chips { font-family: system-ui, sans-serif; font-size: .95rem; margin: .5rem 0; display: flex; flex-wrap: wrap; gap: .4rem .5rem; align-items: center; }
+.chips b { color: var(--seda); font-weight: 600; }
+.chips a { background: var(--karta); border: 1px solid var(--akcent); border-radius: 999px; padding: .2rem .75rem; text-decoration: none; }
+section .chips { margin-top: 1.5rem; }

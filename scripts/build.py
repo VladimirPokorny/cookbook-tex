@@ -48,7 +48,7 @@ class Lang:
 CS = Lang(
     "cs", RECIPES, TECHNIQUES, "", "seznam.tex", "kucharka.pdf",
     ("slovnik.js", "sklonovani.js", "porce.js"),
-    ("Snídaně a pomazánky", "Občerstvení", "Polévky", "Hlavní jídla", "Italská kuchyně", "Vietnamská kuchyně", "Přílohy",
+    ("Úplné základy", "Snídaně a pomazánky", "Občerstvení", "Polévky", "Hlavní jídla", "Italská kuchyně", "Vietnamská kuchyně", "Přílohy",
      "Saláty", "Moučníky", "Cukroví", "Pečivo", "Nápoje"),
     dict(title="Kuchařka", add="+ Přidat recept", new="novy-recept.tex", servings="Porce", time="Čas",
          ingredients="Suroviny", steps="Postup", note="Poznámka", source="Zdroj",
@@ -59,7 +59,7 @@ CS = Lang(
 EN = Lang(
     "en", RECIPES / "en", TECHNIQUES / "en", "en", "seznam-en.tex", "cookbook.pdf",
     ("english.js", "porce.js"),
-    ("Breakfasts and Spreads", "Party Food", "Soups", "Main Courses", "Italian Cuisine", "Vietnamese Cuisine", "Side Dishes",
+    ("The Basics", "Breakfasts and Spreads", "Party Food", "Soups", "Main Courses", "Italian Cuisine", "Vietnamese Cuisine", "Side Dishes",
      "Salads", "Desserts", "Christmas Biscuits", "Breads and Yeast Bakes", "Drinks"),
     dict(title="Cookbook", add="+ Add recipe", new="new-recipe.tex", servings="Serves", time="Time",
          ingredients="Ingredients", steps="Method", note="Note", source="Source",
@@ -245,10 +245,20 @@ AUTOLINKS = {
 }
 
 
-def autolink(page_html: str, lang_code: str, own: str, targets: set[str], used: set[str]) -> str:
+# Běžná slova, která se prolinkují jen tam, kde má recept danou \\priloha.
+SIDE_AUTOLINKS = {
+    "cs": [(r"rýže", "recept/dusena-ryze"), (r"(?:vařené )?brambory", "recept/varene-brambory"),
+           (r"hranolky", "recept/domaci-hranolky")],
+    "en": [(r"rice", "recept/dusena-ryze"), (r"(?:boiled )?potatoes", "recept/varene-brambory"),
+           (r"chips", "recept/domaci-hranolky")],
+}
+
+
+def autolink(page_html: str, lang_code: str, own: str, targets: set[str], used: set[str], sides: set[str]) -> str:
     """Doplní odkazy do textu mimo značky, existující odkazy a přepočítávaná množství."""
     parts = re.split(r'(<span class="mn">.*?</span>|<a .*?</a>|<figure>.*?</figure>|<[^>]+>)', page_html)
-    for pattern, target in AUTOLINKS[lang_code]:
+    patterns = AUTOLINKS[lang_code] + [x for x in SIDE_AUTOLINKS[lang_code] if x[1] in sides]
+    for pattern, target in patterns:
         if target == own or target in used or target not in targets:
             continue
         for i in range(0, len(parts), 2):
@@ -403,7 +413,8 @@ def recipe_page(r: Recipe, lang: Lang, other_slugs: set[str], techniques: dict[s
     targets = {f"recept/{s}" for s in recipes} | {f"postup/{s}" for s in techniques}
     body = "\n".join(p for p in parts if p)
     start = body.index('<div class="cols')
-    body = body[:start] + autolink(body[start:], lang.code, f"{folder}/{r.slug}", targets, set())
+    body = body[:start] + autolink(body[start:], lang.code, f"{folder}/{r.slug}", targets, set(),
+                                   {f"recept/{s}" for s in r.sides})
     return page(f"{r.title} – {t['title']}", body.replace("@ROOT@", root), lang,
                 other_page(lang, r.slug, other_slugs, folder), in_recipe=True)
 
